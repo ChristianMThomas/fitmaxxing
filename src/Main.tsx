@@ -8,8 +8,8 @@ import { PenaltyNotice, RankUp } from './screens/Alerts';
 import { Home } from './screens/Home';
 import { Opening } from './screens/Opening';
 import { Penalty } from './screens/Penalty';
+import { Profile } from './screens/Profile';
 import { PhysiqueScreen, StatsScreen } from './screens/Setup';
-import { Status } from './screens/Status';
 import { ExerciseScreen, WorkoutList } from './screens/Workout';
 import { buzz, T } from './ui/kit';
 import { C } from './ui/theme';
@@ -17,8 +17,8 @@ import { C } from './ui/theme';
 const TABS = [
   ['Home', 'M4 11 12 4l8 7v9H4z'],
   ['Workout', 'M3 12h18M6 7v10M18 7v10'],
-  ['Status', 'M5 20v-7M12 20V5M19 20v-10'],
-  ['Physique', 'M12 4a2.5 2.5 0 1 0 .01 0M6 20l1-9h10l1 9'],
+  ['Physique', 'M4 6l5-2c1 2.5 5 2.5 6 0l5 2-3 7v7H7v-7z'],
+  ['Profile', 'M12 4a4 4 0 1 0 .01 0M4 21c0-5 3.5-7 8-7s8 2 8 7'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -68,8 +68,8 @@ function Game() {
       <View style={{ flex: 1 }}>
         {tab === 'Home' && <Home openWorkout={(i) => { setSplit(i); setTab('Workout'); }} openPhysique={() => setTab('Physique')} openPenalty={() => setPenalty(true)} />}
         {tab === 'Workout' && <WorkoutList split={split} onSplit={setSplit} open={setExercise} />}
-        {tab === 'Status' && <Status onNextDay={() => setTab('Home')} />}
         {tab === 'Physique' && <PhysiqueScreen />}
+        {tab === 'Profile' && <Profile onNextDay={() => setTab('Home')} />}
       </View>
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, paddingHorizontal: 12, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), backgroundColor: '#050B16', borderTopWidth: 1, borderTopColor: '#1B3A63' }}>
         {TABS.map(([name, d]) => {

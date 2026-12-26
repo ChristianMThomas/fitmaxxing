@@ -1,0 +1,37 @@
+# Fitmaxxing: Agent Design
+
+## Summary
+Expo (SDK 58) gym app for iOS and web. No AI features, login or backend; progress is saved on the device only. This file only routes coding work.
+
+## Session Routing
+Last updated: 2026-12-25
+
+Sensitive areas (always Opus):
+- `src/game/store.tsx`: loads and saves all user progress (AsyncStorage key `fitmaxxing.v1`)
+- The `State` type and `version` in `src/game/engine.ts`: a save whose version is not 1 is replaced by a new game, so shape changes need a migration
+- `app.json`: bundle ID and store settings
+- `scripts/build-web.mjs`
+
+Checks (what proves work is done):
+- Test: `npm test`   Build: `npm run build:web`   Types: `npm run typecheck`
+- Lint: `npx @expo/agent-cli lint`, required by `AGENTS.md` (verify: no lint config or script in the repo)
+- iOS: `npx @expo/agent-cli smoke --ios` (verify: iOS simulators need a Mac)
+- Manual: open the changed screen with `npm run web`
+- Tests cover the game rules only, not screens
+
+Conventions workers must follow:
+- `AGENTS.md`: look up Expo docs with `npx @expo/agent-cli docs:search <query>` before using any Expo or React Native API
+- Add packages only with `npx @expo/agent-cli install <package>`
+- Game rules go in `src/game/engine.ts` with tests in `tests/engine.test.ts`; plan data in `src/data/plan.ts`; one file per screen in `src/screens/`
+- Reuse `src/ui/kit.tsx` and `src/ui/theme.ts`
+- TypeScript strict mode
+- Only add form clips whose form has been checked
+
+Context sources:
+- `AGENTS.md`, `README.md`; `handoff.md` at the repo root when one exists
+
+Off-limits for every worker:
+- Commits, pushes, deleting files, secrets, production config
+
+## Open Questions
+- `AGENTS.md` says to use Expo Router with routes in `src/app/`, but the app switches screens by state in `src/Main.tsx` and `expo-router` is not installed. Until decided, follow the existing code.
