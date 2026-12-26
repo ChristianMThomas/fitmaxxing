@@ -28,10 +28,7 @@ export const CLIPS: Record<ClipKey, { video: number; poster: number }> = {
   legraise: { video: require('../../assets/clips/legraise.mp4'), poster: require('../../assets/clips/legraise.jpg') },
   pullup: { video: require('../../assets/clips/pullup.mp4'), poster: require('../../assets/clips/pullup.jpg') },
 };
-export const SCHOLAR = {
-  video: require('../../assets/character/scholar-turn.mp4') as number,
-  poster: require('../../assets/character/scholar.jpg') as number,
-};
+export const SCHOLAR = require('../../assets/character/scholar.jpg') as number;
 
 const front = require('../../assets/maps/front-blank.jpg') as number;
 const back = require('../../assets/maps/back-blank.jpg') as number;

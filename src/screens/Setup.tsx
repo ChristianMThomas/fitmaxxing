@@ -1,10 +1,9 @@
-import { ScrollView, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GOAL_AT_70_INCHES, SPLITS } from '../data/plan';
 import { Stats } from '../game/engine';
 import { useGame } from '../game/store';
 import { Button, Choices, Enter, Glow, Slider, SystemWindow, T, Tag } from '../ui/kit';
-import { Clip } from '../ui/Clip';
 import { SCHOLAR } from '../ui/media';
 import { C } from '../ui/theme';
 
@@ -66,7 +65,7 @@ export function PhysiqueScreen({ setup }: { setup?: boolean }) {
           <T tone="title" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 36 }}>Scholar Warrior</T>
           <T tone="soft">Fuller and balanced, nothing oversized</T>
         </View>
-        <Clip {...SCHOLAR} label="Scholar Warrior turning around" style={{ height: 380, width: 214, alignSelf: 'center' }} />
+        <Image source={SCHOLAR} accessibilityLabel="Scholar Warrior: spiky black hair, black glasses, white henley shirt" style={{ height: 380, width: 210, alignSelf: 'center' }} />
         <View>
           <Row a="Goal weight at your height" b={`${lo} to ${hi} ${metric ? 'kg' : 'lb'}`} />
           <Row a="How reachable" b="Years of work" />
