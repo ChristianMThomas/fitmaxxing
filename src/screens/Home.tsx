@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { physiqueOf } from '../data/physiques/index.ts';
 import {
-  finishedWorkout, level, liveStreak, Mission, missions, penaltyOpen, RANKS, resume, toggleHabit, totalXp,
+  addDays, finishedWorkout, level, liveStreak, Mission, missions, nextGoal, penaltyOpen, RANKS, resume, State, toggleHabit, totalXp, weekday,
 } from '../game/engine';
 import { useGame } from '../game/store';
 import { Bar, Button, buzz, Check, Chevron, Enter, Glow, glows, SystemWindow, T, Tag } from '../ui/kit';
 import { C, F } from '../ui/theme';
+import { WEEKDAYS, WeekCalendar } from '../ui/WeekCalendar';
 
 function useTimeLeft() {
   const calc = () => {
@@ -18,6 +19,48 @@ function useTimeLeft() {
   const [text, setText] = useState(calc);
   useEffect(() => { const t = setInterval(() => setText(calc()), 15000); return () => clearInterval(t); }, []);
   return text;
+}
+
+/** Counts down to the start of a game day. The test tool can run the game ahead of the real date. */
+function Countdown({ date, dayOffset }: { date: string; dayOffset: number }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const [y, m, d] = addDays(date, -dayOffset).split('-').map(Number);
+  const left = Math.max(0, Math.ceil((+new Date(y, m - 1, d) - now) / 1000));
+  const days = Math.floor(left / 86400), hours = Math.floor(left / 3600) % 24, min = Math.floor(left / 60) % 60;
+  const two = (n: number) => String(n).padStart(2, '0');
+  return (
+    <T tone="title" accessibilityRole="timer" accessibilityLabel={`${days} days, ${hours} hours, ${min} minutes`} maxFontSizeMultiplier={1.1}
+      style={{ fontSize: 36, lineHeight: 48, fontVariant: ['tabular-nums'] }}>
+      {days > 0 ? `${days}d ` : ''}{two(hours)}:{two(min)}:{two(left % 60)}
+    </T>
+  );
+}
+
+const goalDay = (s: State, date: string) => (date === addDays(s.today, 1) ? 'tomorrow' : `on ${WEEKDAYS[weekday(date)]}`);
+
+/** A rest day keeps the missions closed and counts down to the next goal. */
+function RestWindow({ state, open, children }: { state: State; open: number; children: ReactNode }) {
+  const [shown, setShown] = useState(false);
+  const goal = nextGoal(state);
+  return (
+    <SystemWindow>
+      <Tag>Rest day</Tag>
+      <View>
+        <T tone="soft">Next goal in</T>
+        <Countdown date={goal.date} dayOffset={state.dayOffset} />
+        <T tone="strong">{goal.title} {goalDay(state, goal.date)}</T>
+      </View>
+      <View>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: shown }} onPress={() => { buzz.light(); setShown(!shown); }}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line, opacity: pressed ? 0.7 : 1 })}>
+          <View style={{ flex: 1 }}><T tone="strong">Optional extras</T><T tone="mute">{open === 0 ? 'All done, today counts' : 'Earn XP, or just recover'}</T></View>
+          <View style={{ transform: [{ rotate: shown ? '-90deg' : '90deg' }] }}><Chevron /></View>
+        </Pressable>
+        {shown && <View style={{ marginTop: 12 }}>{children}<T tone="small" style={{ paddingTop: 14, borderTopWidth: 1, borderTopColor: C.line }}>Finish them all and today adds to your streak. Skipping them costs nothing.</T></View>}
+      </View>
+    </SystemWindow>
+  );
 }
 
 export function Home({ openWorkout, openPhysique, openPenalty }: {
@@ -32,13 +75,28 @@ export function Home({ openWorkout, openPhysique, openPenalty }: {
   const streak = liveStreak(state);
   const finished = finishedWorkout(state.day);
   const plan = physiqueOf(state.physique);
-  const tag = { gym: 'Today', rest: 'Rest day', jog: 'Jog day' }[state.day.kind];
+  const goal = nextGoal(state);
   const press = (m: Mission) => {
     if (m.id === 'workout') { openWorkout(finished?.physique === state.physique ? finished.split : state.split); return; }
     if (m.done) buzz.light(); else buzz.success();
     const id = m.id;
     update((s) => toggleHabit(s, id));
   };
+  const rows = (
+    <View>
+      {list.map((m) => (
+        <Pressable key={m.id} onPress={() => press(m)}
+          accessibilityRole={m.id === 'workout' ? 'button' : 'checkbox'} accessibilityState={m.id === 'workout' ? undefined : { checked: m.done }}
+          accessibilityLabel={`${m.title}. ${m.sub}. ${m.xp} XP${m.done ? '. Done' : ''}`}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 74, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line, opacity: pressed ? 0.7 : 1 })}>
+          <Check on={m.done} />
+          <View style={{ flex: 1 }}><T>{m.title}</T><T tone="mute">{m.sub}</T></View>
+          <T tone="strong" color={C.link} style={{ fontSize: 15 }}>+{m.xp} XP</T>
+          {m.id === 'workout' && <Chevron />}
+        </Pressable>
+      ))}
+    </View>
+  );
   return (
     <View style={{ flex: 1 }}>
       <Glow color="#09204A" y={0.4} />
@@ -63,6 +121,8 @@ export function Home({ openWorkout, openPhysique, openPenalty }: {
           </Pressable>
         )}
 
+        <WeekCalendar key={`${state.physique}:${state.workoutDays}`} />
+
         <Enter style={{ marginHorizontal: 16 }}>
           {state.paused ? (
             <SystemWindow>
@@ -71,28 +131,18 @@ export function Home({ openWorkout, openPhysique, openPenalty }: {
               <T tone="soft">Missions, penalties and rank drops are stopped.{state.streak > 0 ? ` Your ${state.streak} day streak is safe.` : ''}</T>
               <Button label="I'm ready to train" onPress={() => update(resume)} />
             </SystemWindow>
+          ) : state.day.kind === 'rest' ? (
+            <RestWindow key={state.today} state={state} open={open}>{rows}</RestWindow>
           ) : (
             <SystemWindow>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Tag>{tag}</Tag><T tone="small">{left}</T>
+                <Tag>{state.day.kind === 'jog' ? 'Jog day' : 'Today'}</Tag><T tone="small">{left}</T>
               </View>
               <T tone="title" accessibilityRole="header">{open === 0 ? 'Day cleared.' : `${open} mission${open === 1 ? '' : 's'} left`}</T>
-              <View>
-                {list.map((m) => (
-                  <Pressable key={m.id} onPress={() => press(m)}
-                    accessibilityRole={m.id === 'workout' ? 'button' : 'checkbox'} accessibilityState={m.id === 'workout' ? undefined : { checked: m.done }}
-                    accessibilityLabel={`${m.title}. ${m.sub}. ${m.xp} XP${m.done ? '. Done' : ''}`}
-                    style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 74, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line, opacity: pressed ? 0.7 : 1 })}>
-                    <Check on={m.done} />
-                    <View style={{ flex: 1 }}><T>{m.title}</T><T tone="mute">{m.sub}</T></View>
-                    <T tone="strong" color={C.link} style={{ fontSize: 15 }}>+{m.xp} XP</T>
-                    {m.id === 'workout' && <Chevron />}
-                  </Pressable>
-                ))}
-              </View>
+              {rows}
               <View style={{ paddingTop: 14, borderTopWidth: 1, borderTopColor: C.line }}>
                 {open === 0
-                  ? <T tone="small">{state.day.off ? 'Your streak starts counting again tomorrow.' : `${streak} day streak. Come back tomorrow for new missions.`}</T>
+                  ? <T tone="small">{state.day.off ? 'Your streak starts counting again tomorrow.' : `${streak} day streak. ${goal.title} ${goalDay(state, goal.date)}.`}</T>
                   : state.cycle === 0
                     ? <T tone="small">Your first day is free. From tomorrow, a missed mission opens the <T tone="strong" color="#FF6B81" style={{ fontSize: 14 }}>Penalty Zone</T>.</T>
                     : <T tone="small">Miss one and tomorrow opens in the <T tone="strong" color="#FF6B81" style={{ fontSize: 14 }}>Penalty Zone</T>.</T>}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { goalAt, PHYSIQUES, physiqueOf, PLANNED_TOTAL, recommend } from '../data/physiques/index.ts';
-import { Stats, switchPhysique } from '../game/engine';
+import { beginGame, Stats, switchPhysique } from '../game/engine';
 import { useGame } from '../game/store';
 import { Button, Choices, Enter, Glow, Slider, SystemWindow, T, Tag } from '../ui/kit';
 import { BodyOutline } from '../ui/BodyOutline';
@@ -86,7 +86,7 @@ export function PhysiqueScreen({ setup }: { setup?: boolean }) {
       </ScrollView>
       {setup && (
         <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 16), gap: 2 }}>
-          <Button label="Set as my target" onPress={() => update((g) => ({ ...switchPhysique(g, shown), phase: 'app' }))} />
+          <Button label="Set as my target" onPress={() => update((g) => beginGame(g, shown))} />
           <Button label="Change my stats" kind="text" onPress={() => update((g) => ({ ...g, phase: 'stats' }))} />
         </View>
       )}

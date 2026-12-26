@@ -48,7 +48,7 @@ export type Physique = {
   goal: { at: number; pounds: [number, number] };
   /** A set number for every player, if Christian has chosen one. */
   calories?: number;
-  /** Seven days, counted from the day the player starts this physique. */
+  /** The suggested week, Monday first. Players can pick their own workout days, one for each split. */
   week: DayKind[];
   /** Steps are a mission on rest days too, not only gym days. */
   dailySteps: boolean;

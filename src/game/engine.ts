@@ -36,7 +36,7 @@ export type Notice = {
   rankAfter: number;
 };
 export type State = {
-  version: 2;
+  version: 3;
   phase: 'opening' | 'stats' | 'physique' | 'app';
   name: string;
   stats: Stats;
@@ -49,6 +49,8 @@ export type State = {
   physique: PhysiqueId;
   /** Days since this physique was started. -1 means it starts tomorrow. */
   planDay: number;
+  /** Weekdays to train on, 0 is Sunday. Null until the player picks, and the suggested days are used. */
+  workoutDays: number[] | null;
   /** The next workout in the split, from 0. */
   split: number;
   day: Day;
@@ -70,9 +72,9 @@ export const emptyDay = (off = false, kind: DayKind = 'gym'): Day => ({
 });
 
 export const newGame = (today: string): State => ({
-  version: 2, phase: 'opening', name: '',
+  version: 3, phase: 'opening', name: '',
   stats: { height: 70, weight: 165, age: 24, lifting: 1, metric: false },
-  today, dayOffset: 0, cycle: 0, physique: 'scholar-warrior', planDay: 0, split: 0, day: emptyDay(),
+  today, dayOffset: 0, cycle: 0, physique: 'scholar-warrior', planDay: 0, workoutDays: null, split: 0, day: emptyDay(),
   xp: 0, rank: 0, streak: 0, clears: 0, skips: 0,
   penaltyDue: false, paused: false,
   counters: { strength: 0, stamina: 0, agility: 0 }, notice: null,
@@ -98,10 +100,53 @@ export function finishedWorkout(day: Day): { physique: PhysiqueId; split: number
   }
   return null;
 }
-const kindOf = (id: PhysiqueId, planDay: number): DayKind => {
-  const { week } = physiqueOf(id);
-  return week[planDay % week.length];
+
+export const weekday = (key: string): number => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
 };
+/** The days the player picked, or the suggested ones. */
+export const workoutDaysOf = (s: State): number[] =>
+  s.workoutDays ?? physiqueOf(s.physique).week.flatMap((k, i) => (k === 'gym' ? [(i + 1) % 7] : []));
+/** What each weekday holds, from Sunday. A weekly jog goes on the first day of the longest break. */
+export function weekOf(s: State): DayKind[] {
+  const days = workoutDaysOf(s);
+  const week = Array.from({ length: 7 }, (_, i): DayKind => (days.includes(i) ? 'gym' : 'rest'));
+  if (physiqueOf(s.physique).week.includes('jog')) {
+    let longest = 0, jog = -1;
+    for (const d of days) {
+      let n = 0;
+      while (week[(d + n + 1) % 7] === 'rest') n += 1;
+      if (n > longest) { longest = n; jog = (d + 1) % 7; }
+    }
+    if (jog >= 0) week[jog] = 'jog';
+  }
+  return week;
+}
+const kindOn = (s: State, date: string): DayKind => weekOf(s)[weekday(date)];
+export const dayStarted = (d: Day) => d.steps || d.stretch || d.walk || d.jog || Object.values(d.sets).some((n) => n > 0);
+/** Fits today to the plan, unless the player already did something today. */
+const refitToday = (s: State): State =>
+  (dayStarted(s.day) ? s : { ...s, day: { ...s.day, kind: kindOn(s, s.today) } });
+
+/** Needs exactly one day for each workout in the split. */
+export function setWorkoutDays(s: State, days: number[]): State {
+  const picked = [...new Set(days)].filter((d) => d >= 0 && d < 7).sort((a, b) => a - b);
+  if (picked.length !== physiqueOf(s.physique).splits.length) return s;
+  return refitToday({ ...s, workoutDays: picked });
+}
+
+/** The split moves on only when its workout is finished, so a missed workout comes back on the next workout day. */
+function splitAfterToday(s: State): number {
+  const finished = finishedWorkout(s.day);
+  return finished?.physique === s.physique && s.planDay >= 0 ? (finished.split + 1) % physiqueOf(s.physique).splits.length : s.split;
+}
+/** The next workout or jog after today. */
+export function nextGoal(s: State): { title: string; date: string } {
+  let date = addDays(s.today, 1);
+  while (kindOn(s, date) === 'rest') date = addDays(date, 1);
+  return { date, title: kindOn(s, date) === 'jog' ? 'Easy jog' : `${physiqueOf(s.physique).splits[splitAfterToday(s)].name} workout` };
+}
 
 export function missions(s: State): Mission[] {
   const d = s.day, plan = physiqueOf(s.physique), finished = finishedWorkout(d);
@@ -196,9 +241,13 @@ export function afterSet(s: State, split: number, exercise: string): { exercise:
 export function switchPhysique(s: State, id: PhysiqueId): State {
   if (id === s.physique) return s;
   const later = !!finishedWorkout(s.day) || (s.day.kind !== 'gym' && (s.day.walk || s.day.jog || s.day.steps));
-  const n: State = { ...s, physique: id, split: 0, planDay: later ? -1 : 0 };
-  return later ? n : { ...n, day: { ...s.day, kind: kindOf(id, 0) } };
+  // The picked days only carry over when the new split has the same number of workouts.
+  const workoutDays = s.workoutDays?.length === physiqueOf(id).splits.length ? s.workoutDays : null;
+  const n: State = { ...s, physique: id, split: 0, planDay: later ? -1 : 0, workoutDays };
+  return later ? n : refitToday(n);
 }
+/** The end of setup. */
+export const beginGame = (s: State, id: PhysiqueId): State => ({ ...refitToday(switchPhysique(s, id)), phase: 'app' });
 export const toggleHabit = (s: State, habit: Habit): State =>
   checkRankUp({ ...s, day: { ...s.day, [habit]: !s.day[habit] } });
 export const finishPenalty = (s: State): State =>
@@ -212,12 +261,10 @@ export const resume = (s: State): State => ({ ...s, paused: false });
 /** Settles the current day and opens the next one. */
 export function nextDay(s: State): State {
   const n: State = {
-    ...s, xp: totalXp(s), counters: liveCounters(s), today: addDays(s.today, 1),
+    ...s, xp: totalXp(s), counters: liveCounters(s), today: addDays(s.today, 1), split: splitAfterToday(s),
   };
-  const finished = finishedWorkout(s.day);
-  if (finished?.physique === s.physique && s.planDay >= 0) n.split = (finished.split + 1) % physiqueOf(s.physique).splits.length;
   if (!s.paused) { n.cycle = s.cycle + 1; n.planDay = s.planDay + 1; }
-  n.day = emptyDay(s.paused, kindOf(s.physique, Math.max(0, n.planDay)));
+  n.day = emptyDay(s.paused, kindOn(n, n.today));
   if (s.day.off) return n;
 
   if (penaltyOpen(s)) {
@@ -241,8 +288,9 @@ export function nextDay(s: State): State {
     n.streak += 1;
     n.clears = s.day.rankedUp ? 0 : n.clears + 1;
   }
+  // Rest days are optional: clearing one counts, and leaving it costs nothing.
   // The first day is free, because the player may have joined late in the evening.
-  n.penaltyDue = !cleared && s.cycle > 0;
+  n.penaltyDue = !cleared && s.day.kind !== 'rest' && s.cycle > 0;
   return n;
 }
 
@@ -256,12 +304,15 @@ export function catchUp(s: State, today: string): State {
 
 /** Brings progress saved by an older version up to date. */
 export function migrate(saved: any): State | null {
-  if (saved?.version === 2) return saved;
+  if (saved?.version === 3) return saved;
+  // Version 2 counted a fixed week from the day the physique was started.
+  if (saved?.version === 2) return refitToday({ ...saved, version: 3, workoutDays: null });
   if (saved?.version !== 1) return null;
   const physique: PhysiqueId = 'scholar-warrior';
   const sets = Object.fromEntries(Object.entries(saved.day.sets).map(([k, n]) => [`${physique}:${k}`, n as number]));
-  return {
+  const { week } = physiqueOf(physique);
+  return migrate({
     ...saved, version: 2, physique, planDay: saved.cycle,
-    day: { ...saved.day, sets, jog: false, kind: kindOf(physique, saved.cycle) },
-  };
+    day: { ...saved.day, sets, jog: false, kind: week[saved.cycle % week.length] },
+  });
 }

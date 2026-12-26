@@ -9,7 +9,7 @@ Last updated: 2026-12-25
 Sensitive areas (always Opus):
 - `src/game/store.tsx`, `src/game/account.ts`: load, save and clear all user progress (AsyncStorage key `fitmaxxing.v1`)
 - `src/game/sync.ts`, `src/game/cloud.ts`, `src/lib/auth.ts`: login, and which copy of the progress wins
-- The `State` type and `version` in `src/game/engine.ts`: saves are at version 2. `migrate` upgrades version 1, and an unknown version is replaced by a new game, so shape changes need a new step in `migrate`
+- The `State` type and `version` in `src/game/engine.ts`: saves are at version 3. `migrate` upgrades versions 1 and 2, and an unknown version is replaced by a new game, so shape changes need a new step in `migrate`
 - `app.json`: bundle ID and store settings
 - `supabase/`: tables and access rules. Never edit a migration that has been applied; add a new one
 - `scripts/build-web.mjs`

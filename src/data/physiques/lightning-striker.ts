@@ -131,8 +131,9 @@ const splits: Split[] = [
 ];
 
 export const lightningStriker: Physique = {
+  // The old name stays as the id, because saved progress uses it.
   id: 'lightning-striker',
-  name: 'Lightning Striker',
+  name: 'Lightning Hunter',
   look: 'Slimmest, light and quick',
   focus: 'Shoulders and abs',
   reach: 'Reachable',

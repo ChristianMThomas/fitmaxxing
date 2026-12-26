@@ -1,6 +1,6 @@
 # Fitmaxxing
 
-An iPhone gym app with daily missions, ranks and penalties. It has three physiques so far: Scholar Warrior (4 day split), Lightning Striker (3 day split) and Precision Soldier (4 day split).
+An iPhone gym app with daily missions, ranks and penalties. It has three physiques so far: Scholar Warrior (4 day split), Lightning Hunter (3 day split) and Precision Soldier (4 day split). Players pick their workout days on the Home calendar. Rest days are optional and never open a penalty.
 
 - `npm install`, then `npm start` to run it, or `npm run web` for the browser
 - `npm test` checks the game rules, `npm run typecheck` checks the types

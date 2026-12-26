@@ -33,6 +33,8 @@ export const CLIPS: Record<ClipKey, { video: number; poster: number }> = {
 };
 /** Character pictures. A physique without one shows the body outline. */
 export const CHARACTERS: Partial<Record<PhysiqueId, number>> = {
+  'lightning-striker': require('../../assets/character/lightning-hunter.jpg'),
+  'precision-soldier': require('../../assets/character/precision-soldier.jpg'),
   'scholar-warrior': require('../../assets/character/scholar.jpg'),
 };
 

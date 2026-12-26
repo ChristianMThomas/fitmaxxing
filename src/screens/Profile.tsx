@@ -94,7 +94,7 @@ export function Profile({ onNextDay }: { onNextDay: () => void }) {
           </View>
           {!top && (
             <View style={{ gap: 6 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T tone="small">Next rank, {RANKS[state.rank + 1]}</T><T tone="small">{clears} of {CLEARS_PER_RANK_UP} days in a row</T></View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T tone="small">Next rank, {RANKS[state.rank + 1]}</T><T tone="small">{clears} of {CLEARS_PER_RANK_UP} days cleared</T></View>
               <Bar value={clears / CLEARS_PER_RANK_UP} />
             </View>
           )}

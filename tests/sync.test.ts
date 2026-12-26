@@ -158,6 +158,6 @@ test('a save from an older app version is brought up to date', async () => {
   const { physique, planDay, ...rest } = game({ xp: 500 }), { kind, jog, ...day } = rest.day;
   const old = { ...rest, version: 1, day: { ...day, sets: { '0:push-ups': 2 } } } as unknown as g.State;
   const r = finished(await sync(phone(g.newGame('2026-12-26')), ME, account({ state: old, revision: 7 }).remote));
-  assert.deepEqual([r.state.version, r.state.physique, r.state.xp], [2, 'scholar-warrior', 500]);
+  assert.deepEqual([r.state.version, r.state.physique, r.state.xp], [3, 'scholar-warrior', 500]);
   assert.equal(g.setsDone(r.state.day, 'scholar-warrior', 0, 'push-ups'), 2);
 });
