@@ -1,10 +1,11 @@
-import type { ClipKey, MapKey } from '../data/plan';
+import type { ClipKey, MapKey, PhysiqueId } from '../data/types';
 
 export const MAPS: Record<MapKey, number> = {
   abs: require('../../assets/maps/abs.jpg'),
   biceps: require('../../assets/maps/biceps.jpg'),
   chest: require('../../assets/maps/chest.jpg'),
   delts: require('../../assets/maps/delts.jpg'),
+  forearm: require('../../assets/maps/forearm.jpg'),
   hams: require('../../assets/maps/hams.jpg'),
   lats: require('../../assets/maps/lats.jpg'),
   low: require('../../assets/maps/low.jpg'),
@@ -22,13 +23,18 @@ export const MAPS: Record<MapKey, number> = {
   d4: require('../../assets/maps/d4.jpg'),
 };
 
-/** To add a clip: put the .mp4 and a first-frame .jpg here, then set `clip` on the exercise in plan.ts. */
+/** To add a clip: put the .mp4 and a first-frame .jpg here, then set `clip` on the exercise. */
 export const CLIPS: Record<ClipKey, { video: number; poster: number }> = {
   curl: { video: require('../../assets/clips/curl.mp4'), poster: require('../../assets/clips/curl.jpg') },
+  deadhang: { video: require('../../assets/clips/deadhang.mp4'), poster: require('../../assets/clips/deadhang.jpg') },
+  dips: { video: require('../../assets/clips/dips.mp4'), poster: require('../../assets/clips/dips.jpg') },
   legraise: { video: require('../../assets/clips/legraise.mp4'), poster: require('../../assets/clips/legraise.jpg') },
   pullup: { video: require('../../assets/clips/pullup.mp4'), poster: require('../../assets/clips/pullup.jpg') },
 };
-export const SCHOLAR = require('../../assets/character/scholar.jpg') as number;
+/** Character pictures. A physique without one shows the body outline. */
+export const CHARACTERS: Partial<Record<PhysiqueId, number>> = {
+  'scholar-warrior': require('../../assets/character/scholar.jpg'),
+};
 
 const front = require('../../assets/maps/front-blank.jpg') as number;
 const back = require('../../assets/maps/back-blank.jpg') as number;
@@ -38,5 +44,6 @@ const leg = require('../../assets/maps/leg-blank.jpg') as number;
 export const BLANKS: Record<MapKey, number> = {
   abs: front, chest: front, delts: front, lower: front, mid: front, obl: front, upper: front, d1: front, d4: front,
   lats: back, low: back, rear: back, row: back, traps: back, triceps: back, d2: back,
+  forearm: require('../../assets/maps/forearm-blank.jpg') as number,
   biceps: arm, hams: leg, quads: leg,
 };

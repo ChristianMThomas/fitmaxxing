@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { addDays, catchUp, dateKey, newGame, State } from './engine';
+import { addDays, catchUp, dateKey, migrate, newGame, State } from './engine';
 
 const KEY = 'fitmaxxing.v1';
 const now = (offset = 0) => addDays(dateKey(new Date()), offset);
@@ -13,7 +13,8 @@ async function load(): Promise<State> {
   try {
     const raw = await AsyncStorage.getItem(KEY);
     const saved = raw ? JSON.parse(raw) : null;
-    if (saved?.version === 1) return catchUp(saved, now(saved.dayOffset));
+    const state = migrate(saved);
+    if (state) return catchUp(state, now(state.dayOffset));
   } catch {
     // Storage can be blocked in a browser preview. Start fresh instead of failing.
   }

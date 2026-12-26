@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SPLITS } from '../data/plan';
+import { physiqueOf } from '../data/physiques/index.ts';
 import {
-  finishedSplit, isGymDay, level, liveStreak, Mission, missions, penaltyOpen, RANKS, resume, toggleHabit, totalXp,
+  finishedWorkout, level, liveStreak, Mission, missions, penaltyOpen, RANKS, resume, toggleHabit, totalXp,
 } from '../game/engine';
 import { useGame } from '../game/store';
 import { Bar, Button, buzz, Check, Chevron, Enter, Glow, glows, SystemWindow, T, Tag } from '../ui/kit';
@@ -30,9 +30,11 @@ export function Home({ openWorkout, openPhysique, openPenalty }: {
   const open = list.filter((m) => !m.done).length;
   const lv = level(totalXp(state));
   const streak = liveStreak(state);
-  const finished = finishedSplit(state.day);
+  const finished = finishedWorkout(state.day);
+  const plan = physiqueOf(state.physique);
+  const tag = { gym: 'Today', rest: 'Rest day', jog: 'Jog day' }[state.day.kind];
   const press = (m: Mission) => {
-    if (m.id === 'workout') { openWorkout(finished >= 0 ? finished : state.split); return; }
+    if (m.id === 'workout') { openWorkout(finished?.physique === state.physique ? finished.split : state.split); return; }
     if (m.done) buzz.light(); else buzz.success();
     const id = m.id;
     update((s) => toggleHabit(s, id));
@@ -72,7 +74,7 @@ export function Home({ openWorkout, openPhysique, openPenalty }: {
           ) : (
             <SystemWindow>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Tag>{isGymDay(state) ? 'Today' : 'Rest day'}</Tag><T tone="small">{left}</T>
+                <Tag>{tag}</Tag><T tone="small">{left}</T>
               </View>
               <T tone="title" accessibilityRole="header">{open === 0 ? 'Day cleared.' : `${open} mission${open === 1 ? '' : 's'} left`}</T>
               <View>
@@ -100,7 +102,7 @@ export function Home({ openWorkout, openPhysique, openPenalty }: {
         </Enter>
 
         <Pressable accessibilityRole="button" onPress={openPhysique} style={({ pressed }) => ({ marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, borderWidth: 1, borderColor: C.edge, backgroundColor: C.steel, opacity: pressed ? 0.7 : 1 })}>
-          <View><T tone="mute">Training toward</T><T tone="strong" style={{ fontSize: 17, lineHeight: 24 }}>Scholar Warrior, {SPLITS.length} days a week</T></View>
+          <View><T tone="mute">Training toward</T><T tone="strong" style={{ fontSize: 17, lineHeight: 24 }}>{plan.name}, {plan.splits.length} days a week</T></View>
           <Chevron />
         </Pressable>
       </ScrollView>

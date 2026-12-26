@@ -1,24 +1,28 @@
-import { exercisesOf, setsOf, SPLITS } from '../data/plan.ts';
+import { exercisesOf, PHYSIQUES, physiqueOf, sectionOf, setsOf } from '../data/physiques/index.ts';
+import type { DayKind, PhysiqueId } from '../data/types.ts';
 
 // All the game rules live here as plain functions, so they can be tested without a phone.
 
 export const RANKS = ['E', 'D', 'C', 'B', 'A', 'S'] as const;
-export const XP = { workout: 60, steps: 25, stretch: 15, walk: 25 };
+export const XP = { workout: 60, steps: 25, stretch: 15, walk: 25, jog: 60 };
+/** Extra missions can't push a day past this. */
+export const DAILY_XP_CAP = 100;
 export const SKIP_XP_LOSS = 30;
 export const SKIPS_PER_RANK_DROP = 3;
 export const CLEARS_PER_RANK_UP = 7;
-/** Seven day pattern, counted from the day the player starts: 4 gym days and 3 rest days. */
-const GYM_PATTERN = [true, true, false, true, true, false, false];
 
 export type Stats = { height: number; weight: number; age: number; lifting: 0 | 1 | 2; metric: boolean };
 export type Counters = { strength: number; stamina: number; agility: number };
-export type Habit = 'steps' | 'stretch' | 'walk';
+export type Habit = 'steps' | 'stretch' | 'walk' | 'jog';
 export type Day = {
-  /** Sets done, keyed by "split:exercise". */
+  /** Fixed when the day opens, so switching physiques can't rewrite a day already in progress. */
+  kind: DayKind;
+  /** Sets done, keyed by "physique:split:exercise". */
   sets: Record<string, number>;
   steps: boolean;
   stretch: boolean;
   walk: boolean;
+  jog: boolean;
   penaltyDone: boolean;
   /** True if training was paused at any point today, so today is never judged. */
   off: boolean;
@@ -32,7 +36,7 @@ export type Notice = {
   rankAfter: number;
 };
 export type State = {
-  version: 1;
+  version: 2;
   phase: 'opening' | 'stats' | 'physique' | 'app';
   name: string;
   stats: Stats;
@@ -40,7 +44,12 @@ export type State = {
   today: string;
   /** Days added by the "Skip to tomorrow" test tool. */
   dayOffset: number;
+  /** Days played in total. */
   cycle: number;
+  physique: PhysiqueId;
+  /** Days since this physique was started. -1 means it starts tomorrow. */
+  planDay: number;
+  /** The next workout in the split, from 0. */
   split: number;
   day: Day;
   xp: number;
@@ -56,14 +65,14 @@ export type State = {
 };
 export type Mission = { id: 'workout' | Habit; title: string; sub: string; xp: number; done: boolean };
 
-export const emptyDay = (off = false): Day => ({
-  sets: {}, steps: false, stretch: false, walk: false, penaltyDone: false, off, rankedUp: false,
+export const emptyDay = (off = false, kind: DayKind = 'gym'): Day => ({
+  kind, sets: {}, steps: false, stretch: false, walk: false, jog: false, penaltyDone: false, off, rankedUp: false,
 });
 
 export const newGame = (today: string): State => ({
-  version: 1, phase: 'opening', name: '',
+  version: 2, phase: 'opening', name: '',
   stats: { height: 70, weight: 165, age: 24, lifting: 1, metric: false },
-  today, dayOffset: 0, cycle: 0, split: 0, day: emptyDay(),
+  today, dayOffset: 0, cycle: 0, physique: 'scholar-warrior', planDay: 0, split: 0, day: emptyDay(),
   xp: 0, rank: 0, streak: 0, clears: 0, skips: 0,
   penaltyDue: false, paused: false,
   counters: { strength: 0, stamina: 0, agility: 0 }, notice: null,
@@ -76,45 +85,60 @@ export const addDays = (key: string, n: number): string => {
   return dateKey(new Date(y, m - 1, d + n));
 };
 
-export const setKey = (split: number, id: string) => `${split}:${id}`;
-export const setsDone = (day: Day, split: number, id: string) => day.sets[setKey(split, id)] ?? 0;
-export const splitSetsDone = (day: Day, split: number) =>
-  exercisesOf(split).reduce((n, e) => n + setsDone(day, split, e.id), 0);
-/** The split finished today, or -1. */
-export const finishedSplit = (day: Day): number =>
-  SPLITS.findIndex((_, i) => splitSetsDone(day, i) >= setsOf(i));
-
-export const isGymDay = (s: State) => GYM_PATTERN[s.cycle % GYM_PATTERN.length];
+export const setKey = (id: PhysiqueId, split: number, exercise: string) => `${id}:${split}:${exercise}`;
+export const setsDone = (day: Day, id: PhysiqueId, split: number, exercise: string) =>
+  day.sets[setKey(id, split, exercise)] ?? 0;
+export const splitSetsDone = (day: Day, id: PhysiqueId, split: number) =>
+  exercisesOf(id, split).reduce((n, e) => n + setsDone(day, id, split, e.id), 0);
+/** The workout finished today, from any physique, so switching never takes a finished workout away. */
+export function finishedWorkout(day: Day): { physique: PhysiqueId; split: number } | null {
+  for (const p of PHYSIQUES) {
+    const split = p.splits.findIndex((_, i) => splitSetsDone(day, p.id, i) >= setsOf(p.id, i));
+    if (split >= 0) return { physique: p.id, split };
+  }
+  return null;
+}
+const kindOf = (id: PhysiqueId, planDay: number): DayKind => {
+  const { week } = physiqueOf(id);
+  return week[planDay % week.length];
+};
 
 export function missions(s: State): Mission[] {
-  const d = s.day;
-  const finished = finishedSplit(d);
+  const d = s.day, plan = physiqueOf(s.physique), finished = finishedWorkout(d);
+  const steps: Mission = {
+    id: 'steps', title: 'Walk 10,000 steps',
+    sub: plan.dailySteps ? 'Every day, ticked by hand for now' : 'In the morning, ticked by hand for now', xp: XP.steps, done: d.steps,
+  };
   const stretch: Mission = {
     id: 'stretch', title: 'Stretch for 5 minutes', sub: 'Tick it when you are done', xp: XP.stretch, done: d.stretch,
   };
-  if (!isGymDay(s)) {
-    const rest: Mission[] = [
-      { id: 'walk', title: 'Easy 10 minute walk', sub: 'Rest day, keep it light', xp: XP.walk, done: d.walk },
-      stretch,
+  if (d.kind === 'gym') {
+    const id = finished?.physique ?? s.physique, split = finished?.split ?? s.split;
+    return [
+      {
+        id: 'workout', title: `${physiqueOf(id).splits[split].name} workout`,
+        sub: `Day ${split + 1}, ${splitSetsDone(d, id, split)} of ${setsOf(id, split)} sets`, xp: XP.workout, done: !!finished,
+      },
+      steps, stretch,
     ];
-    // Training on a rest day is optional, and still counts when it happens.
-    if (finished >= 0) {
-      rest.unshift({ id: 'workout', title: `${SPLITS[finished].name} workout`, sub: 'Bonus workout', xp: XP.workout, done: true });
-    }
-    return rest;
   }
-  const split = finished >= 0 ? finished : s.split;
-  return [
-    {
-      id: 'workout', title: `${SPLITS[split].name} workout`,
-      sub: `Day ${split + 1}, ${splitSetsDone(d, split)} of ${setsOf(split)} sets`, xp: XP.workout, done: finished >= 0,
-    },
-    { id: 'steps', title: 'Walk 10,000 steps', sub: 'In the morning, ticked by hand for now', xp: XP.steps, done: d.steps },
+  const rest: Mission[] = [
+    // Whichever was already done today stays, even after switching physiques.
+    !d.walk && (plan.dailySteps || d.steps) ? steps
+      : { id: 'walk', title: 'Easy 10 minute walk', sub: 'Rest day, keep it light', xp: XP.walk, done: d.walk },
     stretch,
   ];
+  if (d.kind === 'jog') {
+    rest.unshift({ id: 'jog', title: 'Easy 20 to 30 minute jog', sub: 'Once a week, at a pace you can talk at', xp: XP.jog, done: d.jog });
+  }
+  // Training on a rest day is optional, and still counts when it happens.
+  if (finished) {
+    rest.unshift({ id: 'workout', title: `${physiqueOf(finished.physique).splits[finished.split].name} workout`, sub: 'Bonus workout', xp: XP.workout, done: true });
+  }
+  return rest;
 }
 
-export const dayXp = (s: State) => missions(s).reduce((n, m) => n + (m.done ? m.xp : 0), 0);
+export const dayXp = (s: State) => Math.min(DAILY_XP_CAP, missions(s).reduce((n, m) => n + (m.done ? m.xp : 0), 0));
 export const dayCleared = (s: State) => missions(s).every((m) => m.done);
 export const penaltyOpen = (s: State) => s.penaltyDue && !s.day.penaltyDone && !s.paused;
 export const totalXp = (s: State) => s.xp + dayXp(s);
@@ -123,7 +147,7 @@ export const liveStreak = (s: State) => s.streak + (dayCleared(s) && !s.day.off 
 const done = (s: State, id: Mission['id']) => (missions(s).some((m) => m.id === id && m.done) ? 1 : 0);
 export const liveCounters = (s: State): Counters => ({
   strength: s.counters.strength + done(s, 'workout'),
-  stamina: s.counters.stamina + done(s, 'steps') + done(s, 'walk'),
+  stamina: s.counters.stamina + done(s, 'steps') + done(s, 'walk') + done(s, 'jog'),
   agility: s.counters.agility + done(s, 'stretch'),
 });
 
@@ -141,11 +165,39 @@ export function checkRankUp(s: State): State {
   return { ...s, rank: s.rank + 1, day: { ...s.day, rankedUp: true } };
 }
 
-export function setSets(s: State, split: number, id: string, n: number): State {
-  const exercise = exercisesOf(split).find((e) => e.id === id);
-  if (!exercise) return s;
-  const count = Math.max(0, Math.min(exercise.sets, n));
-  return checkRankUp({ ...s, day: { ...s.day, sets: { ...s.day.sets, [setKey(split, id)]: count } } });
+export function setSets(s: State, split: number, exercise: string, n: number): State {
+  const e = exercisesOf(s.physique, split).find((x) => x.id === exercise);
+  if (!e) return s;
+  const count = Math.max(0, Math.min(e.sets, n));
+  return checkRankUp({ ...s, day: { ...s.day, sets: { ...s.day.sets, [setKey(s.physique, split, exercise)]: count } } });
+}
+
+/**
+ * Where to go once a set is done. In a circuit that is the next exercise, with a rest only after a full round.
+ * Otherwise it is the same exercise, with a rest between sets.
+ */
+export function afterSet(s: State, split: number, exercise: string): { exercise: string; rest: boolean } {
+  const count = (id: string) => setsDone(s.day, s.physique, split, id);
+  const section = sectionOf(s.physique, split, exercise);
+  if (!section?.circuit) {
+    const e = section?.exercises.find((x) => x.id === exercise);
+    return { exercise, rest: !!e && count(exercise) < e.sets };
+  }
+  const open = section.exercises.filter((e) => count(e.id) < e.sets);
+  if (!open.length) return { exercise, rest: false };
+  const round = Math.min(...open.map((e) => count(e.id)));
+  const at = section.exercises.findIndex((e) => e.id === exercise);
+  const waiting = open.filter((e) => count(e.id) === round);
+  const next = waiting.find((e) => section.exercises.indexOf(e) > at) ?? waiting[0];
+  return { exercise: next.id, rest: section.exercises.every((e) => count(e.id) >= round) && waiting.length === section.exercises.length };
+}
+
+/** Changes the target. XP, rank and streak stay. It starts tomorrow if today's training is already done. */
+export function switchPhysique(s: State, id: PhysiqueId): State {
+  if (id === s.physique) return s;
+  const later = !!finishedWorkout(s.day) || (s.day.kind !== 'gym' && (s.day.walk || s.day.jog || s.day.steps));
+  const n: State = { ...s, physique: id, split: 0, planDay: later ? -1 : 0 };
+  return later ? n : { ...n, day: { ...s.day, kind: kindOf(id, 0) } };
 }
 export const toggleHabit = (s: State, habit: Habit): State =>
   checkRankUp({ ...s, day: { ...s.day, [habit]: !s.day[habit] } });
@@ -160,11 +212,12 @@ export const resume = (s: State): State => ({ ...s, paused: false });
 /** Settles the current day and opens the next one. */
 export function nextDay(s: State): State {
   const n: State = {
-    ...s, xp: totalXp(s), counters: liveCounters(s), today: addDays(s.today, 1), day: emptyDay(s.paused),
+    ...s, xp: totalXp(s), counters: liveCounters(s), today: addDays(s.today, 1),
   };
-  const finished = finishedSplit(s.day);
-  if (finished >= 0) n.split = (finished + 1) % SPLITS.length;
-  if (!s.paused) n.cycle = s.cycle + 1;
+  const finished = finishedWorkout(s.day);
+  if (finished?.physique === s.physique && s.planDay >= 0) n.split = (finished.split + 1) % physiqueOf(s.physique).splits.length;
+  if (!s.paused) { n.cycle = s.cycle + 1; n.planDay = s.planDay + 1; }
+  n.day = emptyDay(s.paused, kindOf(s.physique, Math.max(0, n.planDay)));
   if (s.day.off) return n;
 
   if (penaltyOpen(s)) {
@@ -199,4 +252,16 @@ export function catchUp(s: State, today: string): State {
   let n = s;
   while (n.today < today) n = nextDay(n);
   return n;
+}
+
+/** Brings progress saved by an older version up to date. */
+export function migrate(saved: any): State | null {
+  if (saved?.version === 2) return saved;
+  if (saved?.version !== 1) return null;
+  const physique: PhysiqueId = 'scholar-warrior';
+  const sets = Object.fromEntries(Object.entries(saved.day.sets).map(([k, n]) => [`${physique}:${k}`, n as number]));
+  return {
+    ...saved, version: 2, physique, planDay: saved.cycle,
+    day: { ...saved.day, sets, jog: false, kind: kindOf(physique, saved.cycle) },
+  };
 }

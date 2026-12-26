@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GOAL_AT_70_INCHES, SPLITS } from '../data/plan';
-import { Stats } from '../game/engine';
+import { PHYSIQUES, physiqueOf, PLANNED_TOTAL, recommend } from '../data/physiques/index.ts';
+import { Stats, switchPhysique } from '../game/engine';
 import { useGame } from '../game/store';
 import { Button, Choices, Enter, Glow, Slider, SystemWindow, T, Tag } from '../ui/kit';
-import { SCHOLAR } from '../ui/media';
+import { BodyOutline } from '../ui/BodyOutline';
+import { CHARACTERS } from '../ui/media';
 import { C } from '../ui/theme';
 
 const KG = 0.45359237, CM = 2.54;
@@ -52,32 +54,46 @@ export function PhysiqueScreen({ setup }: { setup?: boolean }) {
   const { state, update } = useGame();
   const insets = useSafeAreaInsets();
   const { height, metric } = state.stats;
-  const [lo, hi] = GOAL_AT_70_INCHES.map((lb) => {
-    const own = lb * (height / 70) ** 2;
+  const best = recommend(height);
+  const [shown, setShown] = useState(setup ? best : state.physique);
+  const plan = physiqueOf(shown), picture = CHARACTERS[shown], current = !setup && shown === state.physique;
+  const [lo, hi] = plan.goal.pounds.map((lb) => {
+    const own = lb * (height / plan.goal.at) ** 2;
     return Math.round(metric ? own * KG : own);
   });
   return (
     <View style={{ flex: 1, backgroundColor: C.void }}>
       <Glow color="#0B2A5E" y={0.35} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: 24, gap: 14 }}>
+        <Choices label="Physiques" value={shown} onPick={setShown} items={PHYSIQUES.map((p) => ({ value: p.id, label: p.name }))} />
         <View>
-          <T tone="mute">Dream physique</T>
-          <T tone="title" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 36 }}>Scholar Warrior</T>
-          <T tone="soft">Fuller and balanced, nothing oversized</T>
+          <T tone="mute">Dream physique{current ? ', your target' : shown === best ? ', recommended for your height' : ''}</T>
+          <T tone="title" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 36 }}>{plan.name}</T>
+          <T tone="soft">{plan.look}</T>
         </View>
-        <Image source={SCHOLAR} accessibilityLabel="Scholar Warrior: spiky black hair, black glasses, white henley shirt" style={{ height: 380, width: 210, alignSelf: 'center' }} />
+        {picture
+          ? <Image source={picture} accessibilityLabel={`${plan.name} character`} style={{ height: 380, width: 210, alignSelf: 'center' }} />
+          : <BodyOutline physique={plan} height={340} />}
         <View>
           <Row a="Goal weight at your height" b={`${lo} to ${hi} ${metric ? 'kg' : 'lb'}`} />
-          <Row a="How reachable" b="Years of work" />
-          {SPLITS.map((s, i) => <Row key={s.name} a={`Day ${i + 1}`} b={s.name} />)}
-          <Row a="Every gym day" b="10,000 steps, pull-ups" />
+          <Row a="How reachable" b={plan.reach} />
+          <Row a="Trains most" b={plan.focus} />
+          {plan.calories && <Row a="Calories" b={`${plan.calories.toLocaleString("en-US")} a day`} />}
+          {plan.splits.map((s, i) => <Row key={s.name} a={`Day ${i + 1}`} b={s.name} />)}
+          <Row a="Cardio" b={plan.cardio} />
         </View>
-        <T tone="mute">Goal weight is a rough estimate. 14 more physiques, and 3 and 5 day splits, are coming later.</T>
+        <T tone="mute">Goal weight is a rough estimate. {PLANNED_TOTAL - PHYSIQUES.length} more physiques are coming later.</T>
       </ScrollView>
       {setup && (
         <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 16), gap: 2 }}>
-          <Button label="Set as my target" onPress={() => update((g) => ({ ...g, phase: 'app' }))} />
+          <Button label="Set as my target" onPress={() => update((g) => ({ ...switchPhysique(g, shown), phase: 'app' }))} />
           <Button label="Change my stats" kind="text" onPress={() => update((g) => ({ ...g, phase: 'stats' }))} />
+        </View>
+      )}
+      {!setup && !current && (
+        <View style={{ paddingHorizontal: 20, paddingVertical: 12 }}>
+          <T tone="small" style={{ textAlign: 'center', marginBottom: 8 }}>Starts at day 1. XP, rank and streak stay.</T>
+          <Button label={`Switch to ${plan.name}`} onPress={() => update((g) => switchPhysique(g, shown))} />
         </View>
       )}
     </View>

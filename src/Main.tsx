@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { finishedSplit, penaltyOpen } from './game/engine';
+import { exercisesOf, physiqueOf } from './data/physiques/index.ts';
+import { finishedWorkout, penaltyOpen } from './game/engine';
 import { useGame } from './game/store';
 import { PenaltyNotice, RankUp } from './screens/Alerts';
 import { Home } from './screens/Home';
@@ -38,6 +39,8 @@ function Game() {
   const [exercise, setExercise] = useState<number | null>(null);
   const [penalty, setPenalty] = useState(penaltyOpen(state));
   const [rankUp, setRankUp] = useState(false);
+  /** When the current rest ends, or 0. It lives here so it survives moving between exercises. */
+  const [restEnd, setRestEnd] = useState(0);
 
   // A new day opens on the next workout, and in the Penalty Zone if one is due.
   const day = useRef(state.today);
@@ -46,8 +49,16 @@ function Game() {
     day.current = state.today;
     setSplit(state.split);
     setExercise(null);
+    setRestEnd(0);
     setPenalty(penaltyOpen(state));
   }, [state]);
+  const plan = useRef(state.physique);
+  useEffect(() => {
+    if (plan.current === state.physique) return;
+    plan.current = state.physique;
+    setSplit(state.split);
+    setRestEnd(0);
+  }, [state.physique, state.split]);
   const ranked = useRef(state.day.rankedUp);
   useEffect(() => {
     if (state.day.rankedUp && !ranked.current) setRankUp(true);
@@ -57,17 +68,19 @@ function Game() {
   if (state.notice) return <PenaltyNotice notice={state.notice} close={() => update((s) => ({ ...s, notice: null }))} />;
   if (rankUp) return <RankUp rank={state.rank} close={() => setRankUp(false)} />;
   if (penalty && penaltyOpen(state)) return <Penalty close={() => setPenalty(false)} />;
-  if (exercise !== null) {
+  // For one frame after a switch, the old day number may not exist in the new plan.
+  const shownSplit = Math.min(split, physiqueOf(state.physique).splits.length - 1);
+  if (exercise !== null && exercise < exercisesOf(state.physique, shownSplit).length) {
     return (
-      <ExerciseScreen key={`${split}:${exercise}`} split={split} index={exercise} go={setExercise}
-        back={() => { setExercise(null); if (finishedSplit(state.day) === split) setTab('Home'); }} />
+      <ExerciseScreen key={`${shownSplit}:${exercise}`} split={shownSplit} index={exercise} go={setExercise} restEnd={restEnd} setRestEnd={setRestEnd}
+        back={() => { setExercise(null); const f = finishedWorkout(state.day); if (f?.physique === state.physique && f.split === shownSplit) setTab('Home'); }} />
     );
   }
   return (
     <View style={{ flex: 1, backgroundColor: C.void }}>
       <View style={{ flex: 1 }}>
         {tab === 'Home' && <Home openWorkout={(i) => { setSplit(i); setTab('Workout'); }} openPhysique={() => setTab('Physique')} openPenalty={() => setPenalty(true)} />}
-        {tab === 'Workout' && <WorkoutList split={split} onSplit={setSplit} open={setExercise} />}
+        {tab === 'Workout' && <WorkoutList split={shownSplit} onSplit={setSplit} open={setExercise} />}
         {tab === 'Status' && <Status onNextDay={() => setTab('Home')} />}
         {tab === 'Physique' && <PhysiqueScreen />}
       </View>

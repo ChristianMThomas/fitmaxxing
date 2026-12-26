@@ -1,36 +1,12 @@
-// Christian's own 4 day split. This is the source of truth for the Scholar Warrior plan.
-// Exercises, sets and reps are his. The "muscles" and "steps" text is a draft to be checked by a trainer.
+import { ex } from '../types.ts';
+import type { Physique, Section, Split } from '../types.ts';
 
-export type MapKey =
-  | 'abs' | 'biceps' | 'chest' | 'delts' | 'hams' | 'lats' | 'low' | 'lower' | 'mid'
-  | 'obl' | 'quads' | 'rear' | 'row' | 'traps' | 'triceps' | 'upper' | 'd1' | 'd2' | 'd4';
-export type ClipKey = 'curl' | 'legraise' | 'pullup';
-
-export type Exercise = {
-  id: string;
-  name: string;
-  /** Total sets. With grips, this is split evenly between them. */
-  sets: number;
-  reps: string;
-  /** Shown in the list, for example "3 x 10". */
-  label: string;
-  grips?: string[];
-  map: MapKey;
-  /** Leave out until a clip with correct form exists. The app then shows "Video coming". */
-  clip?: ClipKey;
-  muscles: string;
-  steps: [string, string, string];
-};
-export type Section = { title: string; exercises: Exercise[] };
-export type Split = { name: string; maps: MapKey[]; sections: Section[] };
-
-const ex = (
-  id: string, name: string, map: MapKey, muscles: string, steps: [string, string, string],
-  o: Partial<Exercise> = {},
-): Exercise => ({ id, name, map, muscles, steps, sets: 3, reps: '10', label: '3 x 10', ...o });
+// Christian's own 4 day split. Exercises, sets and reps are his.
+// The "muscles" and "steps" text is a draft to be checked by a trainer.
 
 const everyGymDay: Section = {
   title: 'Every gym day',
+  steps: true,
   exercises: [
     ex('pull-ups', 'Pull-ups', 'lats', 'Lats, upper back, biceps', [
       'Hang with your hands a little wider than your shoulders.',
@@ -61,7 +37,7 @@ const abFinisher: Section = {
   ],
 };
 
-export const SPLITS: Split[] = [
+const splits: Split[] = [
   {
     name: 'Chest and arms',
     maps: ['d1'],
@@ -230,10 +206,16 @@ export const SPLITS: Split[] = [
   },
 ];
 
-export const exercisesOf = (split: number): Exercise[] =>
-  SPLITS[split].sections.flatMap((s) => s.exercises);
-export const setsOf = (split: number): number =>
-  exercisesOf(split).reduce((n, e) => n + e.sets, 0);
-
-/** Goal weight range in pounds at 5'10". A rough estimate from the look, not advice. */
-export const GOAL_AT_70_INCHES: [number, number] = [170, 185];
+export const scholarWarrior: Physique = {
+  id: 'scholar-warrior',
+  name: 'Scholar Warrior',
+  look: 'Fuller and balanced, nothing oversized',
+  focus: 'Even all over',
+  reach: 'Years of work',
+  goal: { at: 70, pounds: [170, 185] },
+  week: ['gym', 'gym', 'rest', 'gym', 'gym', 'rest', 'rest'],
+  dailySteps: false,
+  cardio: '10,000 steps every gym day',
+  splits,
+  body: { s: 1.17, w: 0.96, a: 1.38, l: 1.1, zones: ['sh', 'chest', 'arms', 'abs', 'back', 'legs'] },
+};

@@ -1,24 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exercisesOf, setsOf, SPLITS } from '../src/data/plan.ts';
+import { exercisesOf, PHYSIQUES, physiqueOf, setsOf } from '../src/data/physiques/index.ts';
+import type { PhysiqueId } from '../src/data/types.ts';
 import * as g from '../src/game/engine.ts';
 
-const start = (): g.State => ({ ...g.newGame('2026-12-26'), phase: 'app' });
+const SW = 'scholar-warrior', LS = 'lightning-striker';
+const start = (physique: PhysiqueId = SW): g.State => ({ ...g.switchPhysique(g.newGame('2026-12-26'), physique), phase: 'app' });
+const train = (s: g.State, split = s.split): g.State =>
+  exercisesOf(s.physique, split).reduce((n, e) => g.setSets(n, split, e.id, e.sets), s);
 const clear = (s: g.State): g.State => {
-  let n = s;
-  if (g.isGymDay(s)) {
-    for (const e of exercisesOf(s.split)) n = g.setSets(n, s.split, e.id, e.sets);
-    n = g.toggleHabit(n, 'steps');
-  } else n = g.toggleHabit(n, 'walk');
-  return g.toggleHabit(n, 'stretch');
+  let n = s.day.kind === 'gym' ? train(s) : s;
+  for (const m of g.missions(n)) if (m.id !== 'workout' && !m.done) n = g.toggleHabit(n, m.id);
+  return n;
 };
 const clearDays = (s: g.State, k: number) => { for (let i = 0; i < k; i++) s = g.nextDay(clear(s)); return s; };
 
 test('the split matches Christian’s list', () => {
-  assert.deepEqual(SPLITS.map((s) => s.sections.map((x) => x.exercises.length)), [[7, 1, 3], [8, 1, 3], [4, 1, 3], [4, 1]]);
-  assert.deepEqual(SPLITS.map((_, i) => setsOf(i)), [39, 36, 24, 15]);
-  const ids = SPLITS.flatMap((_, i) => exercisesOf(i).map((e) => `${i}:${e.id}`));
-  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(physiqueOf(SW).splits.map((s) => s.sections.map((x) => x.exercises.length)), [[7, 1, 3], [8, 1, 3], [4, 1, 3], [4, 1]]);
+  assert.deepEqual(physiqueOf(SW).splits.map((_, i) => setsOf(SW, i)), [39, 36, 24, 15]);
 });
 
 test('a cleared gym day gives 100 XP, a streak day and level 2', () => {
@@ -40,7 +39,7 @@ test('unticking takes the XP back', () => {
 test('four gym days and three rest days in the first week', () => {
   let s = start();
   const gym: boolean[] = [];
-  for (let i = 0; i < 7; i++) { gym.push(g.isGymDay(s)); s = g.nextDay(s); }
+  for (let i = 0; i < 7; i++) { gym.push(s.day.kind === 'gym'); s = g.nextDay(s); }
   assert.deepEqual(gym, [true, true, false, true, true, false, false]);
 });
 
@@ -109,8 +108,92 @@ test('catchUp walks every missed day, across a month end and clock changes', () 
 
 test('a bonus workout on a rest day still counts', () => {
   let s = clearDays(start(), 2);
-  assert.equal(g.isGymDay(s), false);
-  for (const e of exercisesOf(2)) s = g.setSets(s, 2, e.id, e.sets);
+  assert.equal(s.day.kind, 'rest');
+  s = train(s, 2);
   assert.equal(g.dayXp(s), 60);
   assert.equal(g.nextDay(s).split, 3);
+});
+
+test('every plan is well formed', () => {
+  for (const p of PHYSIQUES) {
+    assert.equal(p.week.length, 7);
+    assert.equal(p.week.filter((k) => k === 'gym').length, p.splits.length);
+    p.splits.forEach((split, i) => {
+      const all = exercisesOf(p.id, i);
+      assert.equal(new Set(all.map((e) => e.id)).size, all.length);
+      for (const e of all) {
+        if (e.perSet) assert.equal(e.perSet.length, e.sets);
+        if (e.grips) assert.equal(e.sets % e.grips.length, 0);
+      }
+      for (const s of split.sections) if (s.circuit) assert.equal(new Set(s.exercises.map((e) => e.sets)).size, 1);
+    });
+  }
+});
+
+test('Lightning Striker matches the approved plan', () => {
+  const p = physiqueOf(LS);
+  assert.equal(p.calories, 2200);
+  assert.deepEqual(p.splits.map((_, i) => exercisesOf(LS, i).map((e) => `${e.id} ${e.label}`)), [
+    ['three-way-raise 10, failure, 10, failure', 'pike-push-ups 10, failure, 10, failure', 'pull-ups 3 x failure',
+      'inverted-rows 3 x failure', 'bicep-curls 3 x failure', 'diamond-push-ups 1 x 10', 'close-grip-push-ups 1 x 10',
+      'pseudo-planche-push-ups 1 x 10', 'reverse-hand-push-ups 1 x 10',
+      'leg-raise 3 x 10', 'dragon-flags 3 x 10', 'weighted-plank 3 x 1 minute'],
+    ['box-jumps 3 x 10', 'squat 3 x 10', 'split-squats 3 x 10 / leg', 'leg-raise 3 x 10', 'dragon-flags 3 x 10', 'weighted-plank 3 x 1 minute'],
+    ['pike-push-ups 3 x 10', 'push-ups 3 x 10', 'pull-ups 3 x 10', 'dips 3 x 10', 'archer-push-ups 3 x 10', 'v-sits 3 x 10',
+      'dead-hangs 3 x 30 seconds', 'l-sits 3 x 30 seconds', 'leg-raise 3 x 10', 'dragon-flags 3 x 10', 'weighted-plank 3 x 1 minute'],
+  ]);
+  assert.deepEqual(p.splits.map((_, i) => setsOf(LS, i)), [30, 18, 33]);
+});
+
+test('Lightning Striker week: three gym days, one jog, steps every day, 100 XP at most', () => {
+  let s = start(LS);
+  const kinds: string[] = [], splits: number[] = [];
+  for (let i = 0; i < 7; i++) {
+    kinds.push(s.day.kind);
+    if (s.day.kind === 'gym') splits.push(s.split);
+    assert.ok(g.missions(s).some((m) => m.id === 'steps'));
+    s = clear(s);
+    assert.ok(g.dayCleared(s) && g.dayXp(s) <= 100);
+    s = g.nextDay(s);
+  }
+  assert.deepEqual(kinds, ['gym', 'rest', 'gym', 'rest', 'gym', 'jog', 'rest']);
+  assert.deepEqual(splits, [0, 1, 2]);
+  assert.equal(s.split, 0);
+  assert.equal(s.rank, 1);
+});
+
+test('a circuit moves to the next exercise and rests after each round', () => {
+  let s = start(LS);
+  const order: string[] = [], rests: number[] = [];
+  let at = 'pike-push-ups';
+  for (let i = 1; i <= 12; i++) {
+    order.push(at);
+    s = g.setSets(s, 2, at, g.setsDone(s.day, LS, 2, at) + 1);
+    const next = g.afterSet(s, 2, at);
+    if (next.rest) rests.push(i);
+    at = next.exercise;
+  }
+  const round = ['pike-push-ups', 'push-ups', 'pull-ups', 'dips'];
+  assert.deepEqual(order, [...round, ...round, ...round]);
+  assert.deepEqual(rests, [4, 8]);
+});
+
+test('switching keeps XP, rank and streak, and a finished day stays finished', () => {
+  const before = clear(clearDays(start(), 3));
+  const s = g.switchPhysique(before, LS);
+  assert.deepEqual([g.totalXp(s), s.rank, g.liveStreak(s)], [g.totalXp(before), before.rank, g.liveStreak(before)]);
+  const n = g.nextDay(s);
+  assert.deepEqual([n.day.kind, n.split, n.planDay], ['gym', 0, 0]);
+  const fresh = g.switchPhysique(g.nextDay(clearDays(start(), 1)), LS);
+  assert.deepEqual([fresh.day.kind, fresh.split], ['gym', 0]);
+});
+
+test('progress saved by the first version still loads', () => {
+  const { physique, planDay, ...rest } = clearDays(start(), 3);
+  const { kind, jog, ...day } = rest.day;
+  const s = g.migrate(JSON.parse(JSON.stringify({ ...rest, version: 1, day: { ...day, sets: { '2:squat': 2 } } })));
+  assert.ok(s);
+  assert.deepEqual([s.version, s.physique, s.day.kind, s.split, s.xp], [2, SW, 'gym', 2, rest.xp]);
+  assert.equal(g.setsDone(s.day, SW, 2, 'squat'), 2);
+  assert.equal(g.migrate({ version: 9 }), null);
 });
