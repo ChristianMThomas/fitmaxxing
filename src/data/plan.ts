@@ -217,7 +217,7 @@ export const SPLITS: Split[] = [
             'Stand side-on to the cable with both hands on the handle.',
             'Pull across your body, turning your chest and hips together.',
             'Return slowly. Do all reps, then switch sides.',
-          ], { label: '3 x 10 / side', reps: '10 per side' }),
+          ], { label: '3 x 10 / side', reps: '10 / side' }),
           ex('ab-wheel', 'Ab wheel rollout', 'abs', 'Abs', [
             'Kneel with the wheel under your shoulders and brace hard.',
             'Roll forward only as far as your back stays flat.',

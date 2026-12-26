@@ -191,7 +191,7 @@ export function ExerciseScreen({ split, index, go, back }: { split: number; inde
                 onPress={() => { buzz.light(); setRestEnd(0); put(on ? n : n + 1); }}
                 style={{ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 9, borderWidth: 1, borderColor: isNow ? C.spark : C.line, backgroundColor: isNow ? '#0B2348' : C.steel }}>
                 <Check on={on} size={24} />
-                <View style={{ flexShrink: 1 }}><T tone="strong" style={{ fontSize: 15, lineHeight: 19 }}>Set {k + 1}</T><T tone="small" style={{ fontSize: 13, lineHeight: 17 }}>{e.reps}{e.reps.includes('side') ? '' : ' reps'}</T></View>
+                <View style={{ flexShrink: 1 }}><T tone="strong" style={{ fontSize: 15, lineHeight: 19 }}>Set {k + 1}</T><T tone="small" style={{ fontSize: 13, lineHeight: 17 }}>{e.reps.length > 2 ? e.reps : `${e.reps} reps`}</T></View>
               </Pressable>
             );
           })}
@@ -205,7 +205,7 @@ export function ExerciseScreen({ split, index, go, back }: { split: number; inde
         </View>
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 16) }}>
-        <Button label={label} onPress={act} />
+        <Button label={label} kind={restEnd ? 'quiet' : 'main'} onPress={act} />
       </View>
     </View>
   );

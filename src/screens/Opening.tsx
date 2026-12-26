@@ -111,7 +111,7 @@ export function Opening() {
               <TextInput value={name} onChangeText={setName} maxLength={16} placeholder="Player name" placeholderTextColor={C.mute} accessibilityLabel="Player name"
                 autoCorrect={false} returnKeyType="done" onSubmitEditing={() => player && go('awake')}
                 style={{ minHeight: 52, paddingHorizontal: 14, backgroundColor: C.void, borderWidth: 1, borderColor: C.spark, color: '#FFFFFF', fontFamily: F.medium, fontSize: 18 }} />
-              <T tone="mute">No account needed. Your progress stays on this phone.</T>
+              <T tone="mute">No account needed. Your progress stays on this device.</T>
               <Button label="Continue" disabled={!player} onPress={() => go('awake')} />
             </>}
             {step === 'awake' && <>

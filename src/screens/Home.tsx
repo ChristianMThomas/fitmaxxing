@@ -66,7 +66,7 @@ export function Home({ openWorkout, openPhysique, openPenalty }: {
             <SystemWindow>
               <Tag>Paused</Tag>
               <T tone="title" accessibilityRole="header">Recover first.</T>
-              <T tone="soft">Missions, penalties and rank drops are stopped. Your {state.streak} day streak is safe.</T>
+              <T tone="soft">Missions, penalties and rank drops are stopped.{state.streak > 0 ? ` Your ${state.streak} day streak is safe.` : ''}</T>
               <Button label="I'm ready to train" onPress={() => update(resume)} />
             </SystemWindow>
           ) : (
