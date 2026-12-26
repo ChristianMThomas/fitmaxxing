@@ -173,10 +173,10 @@ export function ExerciseScreen({ split, index, go, back, restEnd, setRestEnd }: 
   const clip = e.clip && !showMap ? CLIPS[e.clip] : null;
   const target = (n: number) => e.perSet?.[n] ?? e.reps;
   const hold = Math.max(0, Math.ceil((holdEnd - now) / 1000));
-  const label = holdEnd ? `Hold ${clock(hold)}, tap to stop`
+  const label = holdEnd ? `${e.timer === 'carry' ? 'Carry' : 'Hold'} ${clock(hold)}, tap to stop`
     : restEnd ? `Rest ${clock(rest)}, tap to skip`
     : finished ? (splitSetsDone(state.day, id, split) >= setsOf(id, split) ? `Finish day ${split + 1}` : last ? 'Back to the list' : 'Next exercise')
-      : e.hold ? `Start ${e.hold === 60 ? '1 minute' : `${e.hold} second`} hold` : `${section?.circuit ? 'Round' : 'Set'} ${(count % perGrip) + 1} done`;
+      : e.hold ? `Start ${e.hold === 60 ? '1 minute' : `${e.hold} second`} ${e.timer ?? 'hold'}` : `${section?.circuit ? 'Round' : 'Set'} ${(count % perGrip) + 1} done`;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.void }}>

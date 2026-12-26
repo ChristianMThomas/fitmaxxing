@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exercisesOf, PHYSIQUES, physiqueOf, setsOf } from '../src/data/physiques/index.ts';
+import { exercisesOf, PHYSIQUES, physiqueOf, recommend, setsOf } from '../src/data/physiques/index.ts';
 import type { PhysiqueId } from '../src/data/types.ts';
 import * as g from '../src/game/engine.ts';
 
@@ -196,4 +196,25 @@ test('progress saved by the first version still loads', () => {
   assert.deepEqual([s.version, s.physique, s.day.kind, s.split, s.xp], [2, SW, 'gym', 2, rest.xp]);
   assert.equal(g.setsDone(s.day, SW, 2, 'squat'), 2);
   assert.equal(g.migrate({ version: 9 }), null);
+});
+
+test('Precision Soldier matches the approved plan', () => {
+  const p = physiqueOf('precision-soldier');
+  const abs = ['leg-raise 3 x 10', 'dragon-flags 3 x 10', 'weighted-plank 3 x 1 minute'];
+  assert.equal(p.calories, 2400);
+  assert.deepEqual(p.splits.map((_, i) => exercisesOf(p.id, i).map((e) => `${e.id} ${e.label}`)), [
+    ['shoulder-press 3 x 10', 'lateral-raise 3 x 10', 'ez-curl 3 x 10', 'dips 3 x 10', ...abs],
+    ['weighted-pull-ups 3 x 10', 'dumbbell-row 3 x 10 / arm', 'tuck-front-lever 3 x 15 seconds', 'woodchopper 3 x 10 / side',
+      'ab-wheel 3 x 10', 'hollow-hold 3 x 30 seconds', ...abs],
+    ['box-jumps 3 x 10', 'squat 3 x 10', 'romanian-deadlift 3 x 10', 'farmers-carry 3 x 40 seconds', ...abs],
+    ['chin-ups 3 x 10', 'archer-push-ups 3 x 10', 'diamond-push-ups 3 x 10', 'pike-push-ups 3 x 10', 'hammer-curls 3 x 10', ...abs],
+  ]);
+  assert.deepEqual(p.splits.map((_, i) => setsOf(p.id, i)), [21, 27, 21, 24]);
+  assert.deepEqual(p.week, ['gym', 'gym', 'rest', 'gym', 'gym', 'jog', 'rest']);
+});
+
+test('height and weight pick the recommended physique', () => {
+  assert.equal(recommend(65, 120), LS);
+  assert.equal(recommend(65, 160), 'precision-soldier');
+  assert.equal(recommend(70, 150), SW);
 });

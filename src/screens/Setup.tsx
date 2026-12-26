@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PHYSIQUES, physiqueOf, PLANNED_TOTAL, recommend } from '../data/physiques/index.ts';
+import { goalAt, PHYSIQUES, physiqueOf, PLANNED_TOTAL, recommend } from '../data/physiques/index.ts';
 import { Stats, switchPhysique } from '../game/engine';
 import { useGame } from '../game/store';
 import { Button, Choices, Enter, Glow, Slider, SystemWindow, T, Tag } from '../ui/kit';
@@ -53,21 +53,18 @@ const Row = ({ a, b }: { a: string; b: string }) => (
 export function PhysiqueScreen({ setup }: { setup?: boolean }) {
   const { state, update } = useGame();
   const insets = useSafeAreaInsets();
-  const { height, metric } = state.stats;
-  const best = recommend(height);
+  const { height, weight, metric } = state.stats;
+  const best = recommend(height, weight);
   const [shown, setShown] = useState(setup ? best : state.physique);
   const plan = physiqueOf(shown), picture = CHARACTERS[shown], current = !setup && shown === state.physique;
-  const [lo, hi] = plan.goal.pounds.map((lb) => {
-    const own = lb * (height / plan.goal.at) ** 2;
-    return Math.round(metric ? own * KG : own);
-  });
+  const [lo, hi] = goalAt(plan, height).map((lb) => Math.round(metric ? lb * KG : lb));
   return (
     <View style={{ flex: 1, backgroundColor: C.void }}>
       <Glow color="#0B2A5E" y={0.35} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: 24, gap: 14 }}>
-        <Choices label="Physiques" value={shown} onPick={setShown} items={PHYSIQUES.map((p) => ({ value: p.id, label: p.name }))} />
+        <Choices wrap label="Physiques" value={shown} onPick={setShown} items={PHYSIQUES.map((p) => ({ value: p.id, label: p.name }))} />
         <View>
-          <T tone="mute">Dream physique{current ? ', your target' : shown === best ? ', recommended for your height' : ''}</T>
+          <T tone="mute">Dream physique{current ? ', your target' : shown === best ? ', recommended for you' : ''}</T>
           <T tone="title" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 36 }}>{plan.name}</T>
           <T tone="soft">{plan.look}</T>
         </View>

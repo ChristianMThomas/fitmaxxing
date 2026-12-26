@@ -1,6 +1,6 @@
 # Fitmaxxing
 
-An iPhone gym app with daily missions, ranks and penalties. It has two physiques so far: Scholar Warrior (4 day split) and Lightning Striker (3 day split).
+An iPhone gym app with daily missions, ranks and penalties. It has three physiques so far: Scholar Warrior (4 day split), Lightning Striker (3 day split) and Precision Soldier (4 day split).
 
 - `npm install`, then `npm start` to run it, or `npm run web` for the browser
 - `npm test` checks the game rules, `npm run typecheck` checks the types
@@ -9,6 +9,7 @@ An iPhone gym app with daily missions, ranks and penalties. It has two physiques
 | Where | What |
 | --- | --- |
 | `src/data/physiques/` | One file per physique: week, exercises, sets, muscles and written steps |
+| `src/data/moves.ts` | Exercises shared by more than one physique |
 | `src/game/engine.ts` | XP, levels, streaks, penalties and ranks |
 | `src/ui/media.ts` | Muscle maps and form clips |
 | `src/screens/` | One file per screen |

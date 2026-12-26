@@ -1,4 +1,5 @@
 import { ex } from '../types.ts';
+import { abWheel, ezBarCurl, lateralRaise, romanianDeadlift, shoulderPress, woodchopper } from '../moves.ts';
 import type { Physique, Section, Split } from '../types.ts';
 
 // Christian's own 4 day split. Exercises, sets and reps are his.
@@ -60,11 +61,7 @@ const splits: Split[] = [
             'Bring your hands together straight in front of your chest.',
             'Open back up slowly without letting your shoulders roll forward.',
           ]),
-          ex('ez-curl', 'EZ bar curl', 'biceps', 'Biceps and forearms', [
-            'Stand tall with your elbows close to your sides.',
-            'Curl the bar up without swinging your back.',
-            'Lower it slowly until your arms are straight.',
-          ], { sets: 9, label: '3 x 10 each', grips: ['Wide', 'Normal', 'Reverse'], clip: 'curl' }),
+          ezBarCurl({ sets: 9, label: '3 x 10 each', grips: ['Wide', 'Normal', 'Reverse'] }),
           ex('preacher-curl', 'Preacher curl', 'biceps', 'Biceps', [
             'Rest the backs of your upper arms flat on the pad.',
             'Curl the weight up without lifting your elbows.',
@@ -93,11 +90,7 @@ const splits: Split[] = [
       {
         title: 'Workout',
         exercises: [
-          ex('shoulder-press', 'Shoulder press', 'delts', 'Shoulders, triceps', [
-            'Start with the weight at shoulder height and your core tight.',
-            'Press straight up until your arms are long.',
-            'Lower back to your shoulders without arching your back.',
-          ]),
+          shoulderPress(),
           ex('cable-row', 'Single arm cable row', 'row', 'Lats, middle back', [
             'Sit or stand tall and let your arm reach forward.',
             'Pull your elbow back past your ribs without twisting.',
@@ -108,11 +101,7 @@ const splits: Split[] = [
             'Turn your palms forward as you press up.',
             'Reverse the turn on the way down.',
           ]),
-          ex('lateral-raise', 'Lateral raise', 'delts', 'Side shoulders', [
-            'Hold the weights by your sides with a slight bend in your elbows.',
-            'Lift out to the sides until your arms reach shoulder height.',
-            'Lower slowly. Go lighter if you need to swing.',
-          ]),
+          lateralRaise(),
           ex('reverse-fly', 'Reverse fly', 'rear', 'Rear shoulders, upper back', [
             'Hinge forward at the hips with a flat back.',
             'Open your arms wide until they reach shoulder height.',
@@ -151,11 +140,7 @@ const splits: Split[] = [
             'Sit down between your hips with your knees tracking over your toes.',
             'Drive up through your whole foot. Set the safety bars first.',
           ]),
-          ex('romanian-deadlift', 'Romanian deadlift', 'hams', 'Hamstrings, glutes, lower back', [
-            'Hold the bar at your hips with soft knees.',
-            'Push your hips back and slide the bar down your thighs, back flat.',
-            'Stop when your hamstrings are tight, then stand tall.',
-          ]),
+          romanianDeadlift(),
           ex('leg-curl', 'Leg curl', 'hams', 'Hamstrings', [
             'Line your knees up with the machine’s pivot.',
             'Curl your heels toward you without lifting your hips.',
@@ -189,16 +174,8 @@ const splits: Split[] = [
             'Curl up one section of your back at a time.',
             'Lower slowly without dropping onto the bench.',
           ]),
-          ex('woodchopper', 'Cable woodchopper', 'obl', 'Obliques', [
-            'Stand side-on to the cable with both hands on the handle.',
-            'Pull across your body, turning your chest and hips together.',
-            'Return slowly. Do all reps, then switch sides.',
-          ], { label: '3 x 10 / side', reps: '10 / side' }),
-          ex('ab-wheel', 'Ab wheel rollout', 'abs', 'Abs', [
-            'Kneel with the wheel under your shoulders and brace hard.',
-            'Roll forward only as far as your back stays flat.',
-            'Pull back to the start with your abs.',
-          ]),
+          woodchopper(),
+          abWheel(),
         ],
       },
       everyGymDay,

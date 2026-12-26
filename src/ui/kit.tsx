@@ -247,16 +247,16 @@ export function Slider({ label, text, value, min, max, onChange }: {
   );
 }
 
-export function Choices<V extends string | number>({ items, value, onPick, label }: {
-  items: { value: V; label: string; disabled?: boolean }[]; value: V; onPick: (v: V) => void; label: string;
+export function Choices<V extends string | number>({ items, value, onPick, label, wrap }: {
+  items: { value: V; label: string; disabled?: boolean }[]; value: V; onPick: (v: V) => void; label: string; wrap?: boolean;
 }) {
   return (
-    <View accessibilityLabel={label} style={{ flexDirection: 'row', gap: 8 }}>
+    <View accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: wrap ? 'wrap' : 'nowrap', gap: 8 }}>
       {items.map((i) => {
         const on = i.value === value;
         return (
           <Pressable key={i.value} accessibilityRole="button" accessibilityState={{ selected: on, disabled: i.disabled }} disabled={i.disabled} onPress={() => { buzz.light(); onPick(i.value); }}
-            style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? C.hot : C.edge, backgroundColor: on ? C.button : 'transparent', opacity: i.disabled ? 0.45 : 1 }}>
+            style={{ flexGrow: 1, flexShrink: 1, flexBasis: wrap ? '40%' : 0, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? C.hot : C.edge, backgroundColor: on ? C.button : 'transparent', opacity: i.disabled ? 0.45 : 1 }}>
             <T tone="strong" style={{ fontSize: 14, color: on ? '#FFFFFF' : '#CFE6FA' }}>{i.label}</T>
           </Pressable>
         );

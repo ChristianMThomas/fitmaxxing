@@ -15,7 +15,7 @@ for (const f of files) {
   if (!js.includes(url)) throw new Error(`${url} is not used in the bundle, so it cannot be inlined`);
   js = js.replaceAll(url, `data:${TYPES[extname(f.name)]};base64,${readFileSync(path).toString('base64')}`);
 }
-const search = 'Fitmaxxing is a gym app preview in a dark, glowing blue game style. You accept a summons, enter your stats, pick the Scholar Warrior or Lightning Striker physique, tick off daily missions, and follow a 4 or 3 day workout split with sets, rest timer, muscle maps and form clips. Also known as a leveling or quest fitness app.';
+const search = 'Fitmaxxing is a gym app preview in a dark, glowing blue game style. You accept a summons, enter your stats, pick the Scholar Warrior, Lightning Striker or Precision Soldier physique, tick off daily missions, and follow a 4 or 3 day workout split with sets, rest timer, muscle maps and form clips. Also known as a leveling or quest fitness app.';
 const html = readFileSync('dist/index.html', 'utf8')
   .replace(/<link rel="icon"[^>]*>/, '')
   .replace('</title>', `</title>\n    <meta name="claude:search" content="${search}">`)

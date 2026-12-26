@@ -14,6 +14,8 @@ export type Exercise = {
   perSet?: string[];
   /** Seconds to hold. The app then counts each set down. */
   hold?: number;
+  /** What the timer is for. A hold, unless this says otherwise. */
+  timer?: 'carry';
   /** Shown in the list, for example "3 x 10". */
   label: string;
   grips?: string[];
@@ -34,7 +36,7 @@ export type Section = {
 export type Split = { name: string; maps: MapKey[]; sections: Section[] };
 export type DayKind = 'gym' | 'rest' | 'jog';
 export type Zone = 'abs' | 'arms' | 'back' | 'chest' | 'legs' | 'sh';
-export type PhysiqueId = 'scholar-warrior' | 'lightning-striker';
+export type PhysiqueId = 'lightning-striker' | 'precision-soldier' | 'scholar-warrior';
 
 export type Physique = {
   id: PhysiqueId;

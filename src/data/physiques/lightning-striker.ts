@@ -1,5 +1,8 @@
 import { ex } from '../types.ts';
-import type { Physique, Section, Split } from '../types.ts';
+import {
+  absAfterWorkout, archerPushUps, barbellSquats, boxJumps, diamondPushUps, dips, everyDay, pikePushUps, pullUps,
+} from '../moves.ts';
+import type { Physique, Split } from '../types.ts';
 
 // The 3 day split Christian approved on 2026-12-26. Exercises, sets and reps are the approved ones.
 // The "muscles" and "steps" text is a draft to be checked by a trainer.
@@ -7,39 +10,6 @@ import type { Physique, Section, Split } from '../types.ts';
 const TO_FAILURE = { reps: 'Failure', label: '3 x failure' };
 const ALTERNATING = { sets: 4, perSet: ['10', 'Failure', '10', 'Failure'], label: '10, failure, 10, failure' };
 const ONCE = { sets: 1, label: '1 x 10' };
-
-const pikePushUps = (o = {}) => ex('pike-push-ups', 'Pike push-ups', 'delts', 'Shoulders, triceps', [
-  'Start in a push-up position and walk your feet in until your hips are high.',
-  'Bend your elbows and lower the top of your head toward the floor.',
-  'Push back up. Stop the set when your form breaks.',
-], o);
-const pullUps = (o = {}) => ex('pull-ups', 'Pull-ups', 'lats', 'Lats, upper back, biceps', [
-  'Hang with your hands a little wider than your shoulders.',
-  'Pull your elbows down until your chin clears the bar.',
-  'Lower all the way down under control.',
-], { clip: 'pullup', ...o });
-
-const abs: Section = {
-  title: 'Abs, after every workout',
-  exercises: [
-    ex('leg-raise', 'Hanging leg raises', 'abs', 'Abs, hip flexors', [
-      'Hang from the bar with your shoulders engaged.',
-      'Raise your legs without swinging.',
-      'Lower them slowly to a full hang.',
-    ], { clip: 'legraise' }),
-    ex('dragon-flags', 'Dragon flags', 'abs', 'Abs, hip flexors', [
-      'Lie on a bench and hold it firmly behind your head.',
-      'Lift your body in one straight line, resting on your upper back.',
-      'Lower slowly. Bend your knees if your lower back arches.',
-    ]),
-    ex('weighted-plank', 'Weighted planks', 'abs', 'Abs, lower back', [
-      'Set your forearms down with your body in one straight line.',
-      'Have someone place the plate on your upper back.',
-      'Squeeze your abs and keep your hips level for the whole minute.',
-    ], { hold: 60, reps: '1 min', label: '3 x 1 minute' }),
-  ],
-};
-const everyDay: Section = { title: 'Every day', steps: true, exercises: [] };
 
 const splits: Split[] = [
   {
@@ -72,11 +42,7 @@ const splits: Split[] = [
         title: 'Push-up circuit',
         circuit: true,
         exercises: [
-          ex('diamond-push-ups', 'Diamond push-ups', 'triceps', 'Triceps, chest', [
-            'Put your hands together under your chest, thumbs and fingers touching.',
-            'Lower your chest to your hands with your elbows close.',
-            'Push up without letting your hips sag.',
-          ], ONCE),
+          diamondPushUps(ONCE),
           ex('close-grip-push-ups', 'Close-grip push-ups', 'triceps', 'Triceps, chest', [
             'Set your hands under your shoulders.',
             'Lower with your elbows tucked against your sides.',
@@ -94,7 +60,7 @@ const splits: Split[] = [
           ], ONCE),
         ],
       },
-      abs,
+      absAfterWorkout,
       everyDay,
     ],
   },
@@ -105,16 +71,8 @@ const splits: Split[] = [
       {
         title: 'Workout',
         exercises: [
-          ex('box-jumps', 'Box jumps', 'quads', 'Quads, glutes, calves', [
-            'Stand a short step from a sturdy box and swing your arms back.',
-            'Jump up and land softly with your whole foot on the box.',
-            'Stand tall, then step down. Never go to failure, because tired legs miss the box.',
-          ]),
-          ex('squat', 'Barbell squats', 'quads', 'Quads, glutes', [
-            'Stand with your feet about shoulder width and brace your core.',
-            'Sit down between your hips with your knees tracking over your toes.',
-            'Drive up through your whole foot. Set the safety bars first.',
-          ]),
+          boxJumps(),
+          barbellSquats(),
           ex('split-squats', 'Bulgarian split squats', 'quads', 'Quads, glutes', [
             'Stand a big step in front of a bench and rest your back foot on it.',
             'Lower straight down until your front thigh is about level.',
@@ -122,7 +80,7 @@ const splits: Split[] = [
           ], { reps: '10 / leg', label: '3 x 10 / leg' }),
         ],
       },
-      abs,
+      absAfterWorkout,
       everyDay,
     ],
   },
@@ -141,22 +99,14 @@ const splits: Split[] = [
             'Push up without letting your hips sag.',
           ]),
           pullUps(),
-          ex('dips', 'Dips', 'triceps', 'Triceps, chest, shoulders', [
-            'Hold yourself up on the bars with straight arms.',
-            'Lower until your upper arms are about level with the floor.',
-            'Push back up without swinging your legs.',
-          ], { clip: 'dips' }),
+          dips(),
         ],
       },
       {
         title: 'Circuit 2',
         circuit: true,
         exercises: [
-          ex('archer-push-ups', 'Archer push-ups', 'chest', 'Chest, shoulders, triceps', [
-            'Set your hands very wide.',
-            'Lower toward one hand while the other arm stays straight.',
-            'Push back to the middle and switch sides each rep.',
-          ]),
+          archerPushUps(),
           ex('v-sits', 'V sits', 'abs', 'Abs, hip flexors', [
             'Lie flat with your arms stretched out behind your head.',
             'Lift your legs and chest together to make a V.',
@@ -174,7 +124,7 @@ const splits: Split[] = [
           ], { hold: 30, reps: '30 sec', label: '3 x 30 seconds' }),
         ],
       },
-      abs,
+      absAfterWorkout,
       everyDay,
     ],
   },
