@@ -31,7 +31,14 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 140
         }
-      ]
-    ]
+      ],
+      "expo-sqlite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1c8ab47f-b91a-45f4-b0b0-faadbcba9238"
+      }
+    },
+    "owner": "chrislovescoding"
   }
 }

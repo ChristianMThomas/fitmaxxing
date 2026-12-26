@@ -10,6 +10,7 @@ Sensitive areas (always Opus):
 - `src/game/store.tsx`: loads and saves all user progress (AsyncStorage key `fitmaxxing.v1`)
 - The `State` type and `version` in `src/game/engine.ts`: a save whose version is not 1 is replaced by a new game, so shape changes need a migration
 - `app.json`: bundle ID and store settings
+- `supabase/`: tables and access rules. Never edit a migration that has been applied; add a new one
 - `scripts/build-web.mjs`
 
 Checks (what proves work is done):
@@ -17,7 +18,8 @@ Checks (what proves work is done):
 - Lint: `npx @expo/agent-cli lint`, required by `AGENTS.md` (verify: no lint config or script in the repo)
 - iOS: `npx @expo/agent-cli smoke --ios` (verify: iOS simulators need a Mac)
 - Manual: open the changed screen with `npm run web`
-- Tests cover the game rules only, not screens
+- Tests cover the game rules and the database access rules, not screens
+- Database: `npx supabase db push --remote --dry-run`, then ask before applying to the live project
 
 Conventions workers must follow:
 - `AGENTS.md`: look up Expo docs with `npx @expo/agent-cli docs:search <query>` before using any Expo or React Native API
@@ -31,7 +33,7 @@ Context sources:
 - `AGENTS.md`, `README.md`; `handoff.md` at the repo root when one exists
 
 Off-limits for every worker:
-- Commits, pushes, deleting files, secrets, production config
+- `supabase db push`, commits, pushes, deleting files, secrets, production config
 
 ## Open Questions
 - `AGENTS.md` says to use Expo Router with routes in `src/app/`, but the app switches screens by state in `src/Main.tsx` and `expo-router` is not installed. Until decided, follow the existing code.
