@@ -11,7 +11,8 @@ import { C } from '../ui/theme';
 
 const KG = 0.45359237, CM = 2.54;
 
-export function StatsScreen() {
+/** Used during setup, and from the Profile tab, which passes `done`. */
+export function StatsScreen({ done }: { done?: () => void }) {
   const { state, update } = useGame();
   const insets = useSafeAreaInsets();
   const s = state.stats;
@@ -24,7 +25,7 @@ export function StatsScreen() {
         <Enter>
           <SystemWindow pad={18}>
             <Tag>Your stats</Tag>
-            <T tone="title" accessibilityRole="header">Build your player</T>
+            <T tone="title" accessibilityRole="header">{done ? 'Edit your stats' : 'Build your player'}</T>
             <Choices label="Units" value={s.metric ? 1 : 0} onPick={(v) => set({ metric: v === 1 })} items={[{ value: 0, label: 'ft, lb' }, { value: 1, label: 'cm, kg' }]} />
             {s.metric
               ? <Slider label="Height" text={`${heightCm} cm`} value={heightCm} min={137} max={213} onChange={(n) => set({ height: n / CM })} />
@@ -35,7 +36,9 @@ export function StatsScreen() {
             <Slider label="Age" text={String(s.age)} value={s.age} min={18} max={80} onChange={(n) => set({ age: n })} />
             <T tone="soft">Time spent lifting</T>
             <Choices label="Time spent lifting" value={s.lifting} onPick={(v) => set({ lifting: v })} items={[{ value: 0, label: 'Under 1 yr' }, { value: 1, label: '1 to 3 yrs' }, { value: 2, label: '3+ yrs' }]} />
-            <Button label="Choose your physique" onPress={() => update((g) => ({ ...g, phase: 'physique' }))} />
+            {done
+              ? <Button label="Done" onPress={done} />
+              : <Button label="Choose your physique" onPress={() => update((g) => ({ ...g, phase: 'physique' }))} />}
           </SystemWindow>
         </Enter>
       </ScrollView>
@@ -49,7 +52,7 @@ const Row = ({ a, b }: { a: string; b: string }) => (
   </View>
 );
 
-/** Used at the end of setup, and as the last tab. */
+/** Used at the end of setup, and as the Physique tab. */
 export function PhysiqueScreen({ setup }: { setup?: boolean }) {
   const { state, update } = useGame();
   const insets = useSafeAreaInsets();

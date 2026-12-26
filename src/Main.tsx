@@ -5,12 +5,13 @@ import Svg, { Path } from 'react-native-svg';
 import { exercisesOf, physiqueOf } from './data/physiques/index.ts';
 import { finishedWorkout, penaltyOpen } from './game/engine';
 import { useGame } from './game/store';
+import { ChooseSave, LoggedOut } from './screens/Account';
 import { PenaltyNotice, RankUp } from './screens/Alerts';
 import { Home } from './screens/Home';
 import { Opening } from './screens/Opening';
 import { Penalty } from './screens/Penalty';
+import { Profile } from './screens/Profile';
 import { PhysiqueScreen, StatsScreen } from './screens/Setup';
-import { Status } from './screens/Status';
 import { ExerciseScreen, WorkoutList } from './screens/Workout';
 import { buzz, T } from './ui/kit';
 import { C } from './ui/theme';
@@ -18,13 +19,15 @@ import { C } from './ui/theme';
 const TABS = [
   ['Home', 'M4 11 12 4l8 7v9H4z'],
   ['Workout', 'M3 12h18M6 7v10M18 7v10'],
-  ['Status', 'M5 20v-7M12 20V5M19 20v-10'],
-  ['Physique', 'M12 4a2.5 2.5 0 1 0 .01 0M6 20l1-9h10l1 9'],
+  ['Physique', 'M4 6l5-2c1 2.5 5 2.5 6 0l5 2-3 7v7H7v-7z'],
+  ['Profile', 'M12 4a4 4 0 1 0 .01 0M4 21c0-5 3.5-7 8-7s8 2 8 7'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
 export function Main() {
-  const { state } = useGame();
+  const { state, question, loggedOut } = useGame();
+  if (question) return <ChooseSave />;
+  if (loggedOut && state.phase === 'opening') return <LoggedOut />;
   if (state.phase === 'opening') return <Opening />;
   if (state.phase === 'stats') return <StatsScreen />;
   if (state.phase === 'physique') return <PhysiqueScreen setup />;
@@ -42,23 +45,18 @@ function Game() {
   /** When the current rest ends, or 0. It lives here so it survives moving between exercises. */
   const [restEnd, setRestEnd] = useState(0);
 
-  // A new day opens on the next workout, and in the Penalty Zone if one is due.
-  const day = useRef(state.today);
+  // A new day opens on the next workout, and in the Penalty Zone if one is due. So does progress from another phone.
+  // Switching physiques only changes the workout, so it doesn't bring back a penalty the player put off.
+  const { today, physique, split: next } = state, seen = useRef({ today, physique, next });
   useEffect(() => {
-    if (day.current === state.today) return;
-    day.current = state.today;
-    setSplit(state.split);
+    const last = seen.current;
+    if (last.today === today && last.physique === physique && last.next === next) return;
+    seen.current = { today, physique, next };
+    setSplit(next);
     setExercise(null);
     setRestEnd(0);
-    setPenalty(penaltyOpen(state));
+    if (last.today !== today || last.physique === physique) setPenalty(penaltyOpen(state));
   }, [state]);
-  const plan = useRef(state.physique);
-  useEffect(() => {
-    if (plan.current === state.physique) return;
-    plan.current = state.physique;
-    setSplit(state.split);
-    setRestEnd(0);
-  }, [state.physique, state.split]);
   const ranked = useRef(state.day.rankedUp);
   useEffect(() => {
     if (state.day.rankedUp && !ranked.current) setRankUp(true);
@@ -81,8 +79,8 @@ function Game() {
       <View style={{ flex: 1 }}>
         {tab === 'Home' && <Home openWorkout={(i) => { setSplit(i); setTab('Workout'); }} openPhysique={() => setTab('Physique')} openPenalty={() => setPenalty(true)} />}
         {tab === 'Workout' && <WorkoutList split={shownSplit} onSplit={setSplit} open={setExercise} />}
-        {tab === 'Status' && <Status onNextDay={() => setTab('Home')} />}
         {tab === 'Physique' && <PhysiqueScreen />}
+        {tab === 'Profile' && <Profile onNextDay={() => setTab('Home')} />}
       </View>
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, paddingHorizontal: 12, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), backgroundColor: '#050B16', borderTopWidth: 1, borderTopColor: '#1B3A63' }}>
         {TABS.map(([name, d]) => {

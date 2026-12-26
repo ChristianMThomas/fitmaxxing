@@ -11,7 +11,8 @@
       "bundleIdentifier": "com.christianmthomas.fitmaxxing",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,7 +32,15 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 140
         }
-      ]
-    ]
+      ],
+      "expo-sqlite",
+      "expo-apple-authentication"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1c8ab47f-b91a-45f4-b0b0-faadbcba9238"
+      }
+    },
+    "owner": "chrislovescoding"
   }
 }

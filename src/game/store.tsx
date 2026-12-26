@@ -1,51 +1,48 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
-import { addDays, catchUp, dateKey, migrate, newGame, State } from './engine';
+import { auth } from '../lib/auth';
+import { GameStore, Snapshot } from './account';
+import { addDays, dateKey } from './engine';
 
-const KEY = 'fitmaxxing.v1';
-const now = (offset = 0) => addDays(dateKey(new Date()), offset);
+const TICK_MS = 20000, SAVE_AFTER_MS = 2000;
+const today = (offset = 0) => addDays(dateKey(new Date()), offset);
 
-type Store = { state: State; update: (f: (s: State) => State) => void; reset: () => void };
-const Ctx = createContext<Store | null>(null);
+const Ctx = createContext<GameStore | null>(null);
 
-async function load(): Promise<State> {
-  try {
-    const raw = await AsyncStorage.getItem(KEY);
-    const saved = raw ? JSON.parse(raw) : null;
-    const state = migrate(saved);
-    if (state) return catchUp(state, now(state.dayOffset));
-  } catch {
-    // Storage can be blocked in a browser preview. Start fresh instead of failing.
-  }
-  return newGame(now());
-}
-
-/** Keeps the whole game on this device. Nothing is sent anywhere. */
+/** Keeps the whole game on this device. It only goes online once the player logs in. */
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State | null>(null);
-  const writes = useRef<Promise<unknown>>(Promise.resolve());
-  useEffect(() => { load().then(setState); }, []);
-  useEffect(() => {
-    if (!state) return;
-    const raw = JSON.stringify(state);
-    writes.current = writes.current.then(() => AsyncStorage.setItem(KEY, raw)).catch(() => {});
-  }, [state]);
-  useEffect(() => {
-    // Opens the new day at midnight, or when the app comes back to the front.
-    const tick = () => setState((s) => (s ? catchUp(s, now(s.dayOffset)) : s));
-    const timer = setInterval(tick, 20000);
-    const sub = AppState.addEventListener('change', (a) => { if (a === 'active') tick(); });
-    return () => { clearInterval(timer); sub.remove(); };
-  }, []);
-  const update = useCallback((f: (s: State) => State) => setState((s) => (s ? f(s) : s)), []);
-  const reset = useCallback(() => setState(newGame(now())), []);
-  if (!state) return null;
-  return <Ctx.Provider value={{ state, update, reset }}>{children}</Ctx.Provider>;
+  const [store, setStore] = useState<GameStore | null>(null);
+  useEffect(() => { GameStore.open(AsyncStorage, auth, today).then(setStore); }, []);
+  if (!store) return null;
+  return <Ctx.Provider value={store}><Upkeep store={store} />{children}</Ctx.Provider>;
 }
 
-export function useGame(): Store {
+function Upkeep({ store }: { store: GameStore }) {
+  const { state, user, changed } = useSyncExternalStore(store.subscribe, store.get);
+  useEffect(() => {
+    store.syncNow();
+    // Opens the new day at midnight, or when the app comes back to the front, and retries saves that failed.
+    const timer = setInterval(() => {
+      store.tick();
+      const s = store.get();
+      if (s.changed || s.status === 'offline') store.syncNow();
+    }, TICK_MS);
+    const sub = AppState.addEventListener('change', (a) => { if (a === 'active') { store.tick(); store.syncNow(); } });
+    return () => { clearInterval(timer); sub.remove(); };
+  }, [store]);
+  useEffect(() => {
+    if (!user || !changed) return;
+    const timer = setTimeout(store.syncNow, SAVE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [store, state, user, changed]);
+  return null;
+}
+
+type Game = Snapshot & Pick<GameStore, 'update' | 'reset'> & { store: GameStore };
+export function useGame(): Game {
   const store = useContext(Ctx);
   if (!store) throw new Error('useGame needs a GameProvider');
-  return store;
+  const snap = useSyncExternalStore(store.subscribe, store.get);
+  return { ...snap, store, update: store.update, reset: store.reset };
 }

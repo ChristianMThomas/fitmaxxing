@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGame } from '../game/store';
+import { auth } from '../lib/auth';
 import { Button, buzz, Enter, Glow, glows, SystemWindow, T, Tag, useReduceMotion } from '../ui/kit';
 import { C, F } from '../ui/theme';
+import { Login } from './Account';
 
 const L1 = 'You have been chosen.', L2 = 'Do you accept?';
 const FULL = L1.length + L2.length;
@@ -31,10 +33,10 @@ function Dust({ v }: { v: Animated.Value }) {
 }
 
 export function Opening() {
-  const { update } = useGame();
+  const { update, user } = useGame();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const [step, setStep] = useState<'play' | 'ask' | 'no' | 'name' | 'awake'>('play');
+  const [step, setStep] = useState<'play' | 'ask' | 'no' | 'name' | 'login' | 'awake'>('play');
   const [typed, setTyped] = useState(0);
   const [name, setName] = useState('');
   const dust = useRef(new Animated.Value(0)).current;
@@ -111,8 +113,16 @@ export function Opening() {
               <TextInput value={name} onChangeText={setName} maxLength={16} placeholder="Player name" placeholderTextColor={C.mute} accessibilityLabel="Player name"
                 autoCorrect={false} returnKeyType="done" onSubmitEditing={() => player && go('awake')}
                 style={{ minHeight: 52, paddingHorizontal: 14, backgroundColor: C.void, borderWidth: 1, borderColor: C.spark, color: '#FFFFFF', fontFamily: F.medium, fontSize: 18 }} />
-              <T tone="mute">No account needed. Your progress stays on this device.</T>
+              <T tone="mute">No account needed. Your progress stays on this device unless you log in.</T>
               <Button label="Continue" disabled={!player} onPress={() => go('awake')} />
+              {auth && !user && <Button kind="text" label="I already have an account" onPress={() => go('login')} />}
+            </>}
+            {step === 'login' && <>
+              <Tag>Log in</Tag>
+              <T tone="title" accessibilityRole="header">Welcome back.</T>
+              <T tone="soft">Log in to bring your progress to this phone.</T>
+              <Login done={() => go('name')} />
+              <Button kind="text" label="Back" onPress={() => go('name')} />
             </>}
             {step === 'awake' && <>
               <Tag>Awakening</Tag>
