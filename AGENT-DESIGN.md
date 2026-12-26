@@ -1,13 +1,14 @@
 # Fitmaxxing: Agent Design
 
 ## Summary
-Expo (SDK 58) gym app for iOS and web. No AI features, login or backend; progress is saved on the device only. This file only routes coding work.
+Expo (SDK 58) gym app for iOS and web. No AI features. Progress is saved on the device, and to Supabase for players who log in with Apple. This file only routes coding work.
 
 ## Session Routing
 Last updated: 2026-12-25
 
 Sensitive areas (always Opus):
-- `src/game/store.tsx`: loads and saves all user progress (AsyncStorage key `fitmaxxing.v1`)
+- `src/game/store.tsx`, `src/game/account.ts`: load, save and clear all user progress (AsyncStorage key `fitmaxxing.v1`)
+- `src/game/sync.ts`, `src/game/cloud.ts`, `src/lib/auth.ts`: login, and which copy of the progress wins
 - The `State` type and `version` in `src/game/engine.ts`: a save whose version is not 1 is replaced by a new game, so shape changes need a migration
 - `app.json`: bundle ID and store settings
 - `supabase/`: tables and access rules. Never edit a migration that has been applied; add a new one

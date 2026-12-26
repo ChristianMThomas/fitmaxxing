@@ -15,4 +15,4 @@ An iPhone gym app with daily missions, ranks and penalties. This first version h
 
 **Adding a form clip:** put `name.mp4` and a first-frame `name.jpg` in `assets/clips/`, add them to `ClipKey` and `CLIPS`, then set `clip` on the exercise. Only add clips whose form has been checked.
 
-Progress is saved on the device only. There is no login, Supabase or Apple Health yet. The Saira font is under the Open Font License (`assets/fonts/OFL.txt`).
+Progress is saved on the device. Players can log in with Apple on iPhone to also save it to Supabase (`src/lib/auth.ts`, `src/game/account.ts`, `supabase/`). The browser version has no login. There is no Apple Health yet. The Saira font is under the Open Font License (`assets/fonts/OFL.txt`).

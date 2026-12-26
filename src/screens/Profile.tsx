@@ -6,7 +6,9 @@ import {
 } from '../game/engine';
 import { useGame } from '../game/store';
 import { Bar, Button, buzz, Chevron, Glow, glows, SystemWindow, T, Tag } from '../ui/kit';
+import { auth } from '../lib/auth';
 import { C, F } from '../ui/theme';
+import { AccountScreen, LoginScreen } from './Account';
 import { StatsScreen } from './Setup';
 
 const ERASE_WORD = 'ERASE';
@@ -25,7 +27,7 @@ function MenuRow({ label, sub, onPress, first, danger, opens = true }: {
 
 /** Asks for a typed word first, because erasing can't be undone. */
 function EraseProgress({ close }: { close: () => void }) {
-  const { reset } = useGame();
+  const { reset, user } = useGame();
   const insets = useSafeAreaInsets();
   const [typed, setTyped] = useState('');
   const sure = typed.trim().toUpperCase() === ERASE_WORD;
@@ -36,7 +38,7 @@ function EraseProgress({ close }: { close: () => void }) {
         <SystemWindow mood="red">
           <Tag mood="red">Erase progress</Tag>
           <T tone="title" accessibilityRole="header" style={glows.red}>This can't be undone.</T>
-          <T tone="soft" color="#F3D3D9">You will start over as a new player. This erases:</T>
+          <T tone="soft" color="#F3D3D9">You will start over as a new player{user ? ', here and in your account' : ''}. This erases:</T>
           <View>
             {['Your rank, level and XP', 'Your streak and missions', 'Your name, height, weight and age'].map((t) => (
               <View key={t} style={{ borderTopWidth: 1, borderTopColor: '#5A2433', paddingVertical: 9 }}><T color="#FBE3E7">{t}</T></View>
@@ -56,10 +58,12 @@ function EraseProgress({ close }: { close: () => void }) {
 }
 
 export function Profile({ onNextDay }: { onNextDay: () => void }) {
-  const { state, update } = useGame();
+  const { state, update, user } = useGame();
   const insets = useSafeAreaInsets();
-  const [view, setView] = useState<'main' | 'stats' | 'erase'>('main');
+  const [view, setView] = useState<'main' | 'stats' | 'erase' | 'login' | 'account'>('main');
   if (view === 'stats') return <StatsScreen done={() => setView('main')} />;
+  if (view === 'login') return <LoginScreen close={() => setView('main')} />;
+  if (view === 'account' && user) return <AccountScreen close={() => setView('main')} />;
   if (view === 'erase') return <EraseProgress close={() => setView('main')} />;
 
   const xp = totalXp(state), lv = level(xp), c = liveCounters(state);
@@ -105,6 +109,9 @@ export function Profile({ onNextDay }: { onNextDay: () => void }) {
           {state.paused
             ? <MenuRow label="I'm ready to train again" sub="Your training is paused" opens={false} onPress={() => update(resume)} />
             : <MenuRow label="Pause my training" sub="For when you're sick or injured" opens={false} onPress={() => update(pause)} />}
+          {user
+            ? <MenuRow label="Account" sub="Saved progress, log out" onPress={() => setView('account')} />
+            : auth && <MenuRow label="Save my progress" sub="Log in with Apple" onPress={() => setView('login')} />}
           <MenuRow danger label="Erase my progress" sub="Start over as a new player" onPress={() => setView('erase')} />
         </View>
         {__DEV__ && (

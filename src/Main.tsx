@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { finishedSplit, penaltyOpen } from './game/engine';
 import { useGame } from './game/store';
+import { ChooseSave, LoggedOut } from './screens/Account';
 import { PenaltyNotice, RankUp } from './screens/Alerts';
 import { Home } from './screens/Home';
 import { Opening } from './screens/Opening';
@@ -23,7 +24,9 @@ const TABS = [
 type Tab = (typeof TABS)[number][0];
 
 export function Main() {
-  const { state } = useGame();
+  const { state, question, loggedOut } = useGame();
+  if (question) return <ChooseSave />;
+  if (loggedOut && state.phase === 'opening') return <LoggedOut />;
   if (state.phase === 'opening') return <Opening />;
   if (state.phase === 'stats') return <StatsScreen />;
   if (state.phase === 'physique') return <PhysiqueScreen setup />;
@@ -39,11 +42,11 @@ function Game() {
   const [penalty, setPenalty] = useState(penaltyOpen(state));
   const [rankUp, setRankUp] = useState(false);
 
-  // A new day opens on the next workout, and in the Penalty Zone if one is due.
-  const day = useRef(state.today);
+  // A new day opens on the next workout, and in the Penalty Zone if one is due. So does progress from another phone.
+  const at = `${state.today}:${state.split}`, day = useRef(at);
   useEffect(() => {
-    if (day.current === state.today) return;
-    day.current = state.today;
+    if (day.current === at) return;
+    day.current = at;
     setSplit(state.split);
     setExercise(null);
     setPenalty(penaltyOpen(state));
