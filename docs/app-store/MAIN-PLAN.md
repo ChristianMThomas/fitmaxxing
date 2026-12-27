@@ -66,7 +66,7 @@ In round 1, a type check or test can fail because another agent is halfway throu
 
 **Needed before round 1 finishes**
 - [ ] **Support email.** Pick an address that can be public. A new one just for the app is best. Agents use `SUPPORT_EMAIL_HERE` until then.
-- [ ] **Minimum age.** Suggested: 18, because the age slider already starts there. Agents use 18 until you say otherwise.
+- [x] **Minimum age: 18.** Decided by Christian on December 27, 2026. Set the App Store age rating to 18+ to match when filling in the store page.
 - [ ] **Name on the policy.** The person or business responsible for the app. For an individual Apple account, the App Store shows the account holder's legal name as the seller.
 
 **Can start today**

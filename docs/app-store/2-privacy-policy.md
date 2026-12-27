@@ -29,7 +29,7 @@ The policy must match the code, so check each fact yourself:
 6. **What we don't do:** no ads, no tracking, no selling data.
 7. **How long we keep it:** until the player deletes the account.
 8. **Deleting it:** Profile, Account, Delete account. Also explain how to withdraw consent, and that people can write to the support email.
-9. **Age:** the app is for people 18 and over. Change this if Christian picks another age.
+9. **Age:** the app is for people 18 and over. Decided by Christian on December 27, 2026.
 10. **Security:** sent over an encrypted connection, and each account can only open its own save.
 11. **Rights:** people can ask to see, correct or delete their data, wherever they live.
 12. **Changes:** how people will hear about updates, and the date of this version.
