@@ -65,15 +65,18 @@ In round 1, a type check or test can fail because another agent is halfway throu
 ## What only Christian can do
 
 **Needed before round 1 finishes**
-- [ ] **Support email.** Pick an address that can be public. A new one just for the app is best. Agents use `SUPPORT_EMAIL_HERE` until Christian has confirmed the address and it receives mail.
+- [x] **Support email: support@spidrstudios.com.** Confirmed by Christian on December 27, 2026, with no "e" in Spidr. Agents can use it now, but the inbox doesn't exist yet.
 - [x] **Minimum age: 18.** Decided by Christian on December 27, 2026. Set the App Store age rating to 18+ to match when filling in the store page.
 - [x] **Name on the policy: Spidr Studios.** Given by Christian on December 27, 2026.
 - [ ] **Registering Spidr Studios.** In progress. See [Moving to Spidr Studios](#moving-to-spidr-studios). Never write anyone's legal name in this public repo unless Christian says to.
 
 **Can start today**
 - [ ] The Apple account steps in [plan 5, part B](5-iphone-test.md#part-b-christian-the-apple-account).
+- [ ] Get the domain `spidrstudios.com`, if you don't own it yet. If it's taken, stop and pick another address before anything goes online.
+- [ ] Set up the support@spidrstudios.com inbox. Send it a test email from another account, and reply to it.
 
 **After the checks pass**
+- [ ] Check that the support inbox works. The website, the privacy policy and the app must not go live before it does.
 - [ ] Say yes to putting the website online (plan 4).
 - [ ] Say yes to deploying account deletion (plan 3).
 - [ ] Save the work: ask a normal Claude Code session to commit it and open a pull request.

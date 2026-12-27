@@ -14,7 +14,7 @@ Apple requires a support link that leads to real contact details, and an easy wa
 ## Steps
 
 1. **`site/support.html`:** match the look of `site/privacy.html`. Include:
-   - the support email, as a link (`SUPPORT_EMAIL_HERE` until Christian picks one);
+   - the support email, support@spidrstudios.com, as a link;
    - short answers: how to save progress, how to log out, how to delete an account, how to pause when sick or hurt, and what to do if login fails;
    - a link to the privacy policy.
 2. **`site/index.html`:** one line about the app and links to both pages. Don't say the app is on the App Store yet.
@@ -34,7 +34,7 @@ Don't publish from `docs/`. These plans live there and shouldn't become web page
 
 ## Christian's part, to put it online
 
-1. Pick the support email, and check that it receives mail.
+1. Get the `spidrstudios.com` domain if you don't own it, set up support@spidrstudios.com, and check that it receives mail and can reply. Do this before the website goes online.
 2. Read both pages and say yes.
 3. In the GitHub repo, open Settings, Pages, and set Source to **GitHub Actions**.
 4. Merge the work into `main`, then open both links on a phone.
