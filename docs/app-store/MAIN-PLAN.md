@@ -67,7 +67,8 @@ In round 1, a type check or test can fail because another agent is halfway throu
 **Needed before round 1 finishes**
 - [ ] **Support email.** Pick an address that can be public. A new one just for the app is best. Agents use `SUPPORT_EMAIL_HERE` until then.
 - [x] **Minimum age: 18.** Decided by Christian on December 27, 2026. Set the App Store age rating to 18+ to match when filling in the store page.
-- [ ] **Name on the policy.** The person or business responsible for the app. For an individual Apple account, the App Store shows the account holder's legal name as the seller.
+- [x] **Name on the policy: Spidr Studios.** Given by Christian on December 27, 2026.
+- [ ] **Is Spidr Studios a registered company?** If it isn't, the policy may also need the name of the person responsible. Never write anyone's legal name in this public repo unless Christian says to. The App Store shows an individual account holder's legal name as the seller. Showing a company name there needs an organization account, and [Apple doesn't accept trade names or DBAs for one](https://developer.apple.com/programs/enroll/).
 
 **Can start today**
 - [ ] The Apple account steps in [plan 5, part B](5-iphone-test.md#part-b-christian-the-apple-account).

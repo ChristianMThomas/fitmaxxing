@@ -21,7 +21,7 @@ The policy must match the code, so check each fact yourself:
 
 ## What the page must say
 
-1. **Who runs the app** and how to reach them. Use `OWNER_NAME_HERE` and `SUPPORT_EMAIL_HERE`.
+1. **Who runs the app** and how to reach them. Use the name Spidr Studios, and `SUPPORT_EMAIL_HERE` until Christian gives the address. Don't call it a company or LLC, and don't add a person's legal name, unless Christian says to.
 2. **Without an account:** everything stays on the phone, and we can't see it.
 3. **With an account, what we store:** email from Apple (it may be a private relay address), account ID, player name, height, weight, age, lifting experience, chosen physique, workouts and missions, XP, rank and streak.
 4. **Why:** to log the player in, save progress and move it to another phone. Nothing else.
@@ -46,5 +46,5 @@ The policy must match the code, so check each fact yourself:
 
 - [ ] All 12 points are covered, and each data item was checked against the code
 - [ ] It reads well on a phone
-- [ ] The only placeholders are the owner's name and the support email
+- [ ] The only placeholder is the support email, if Christian hasn't given it yet
 - [ ] The report lists every open question for Christian
