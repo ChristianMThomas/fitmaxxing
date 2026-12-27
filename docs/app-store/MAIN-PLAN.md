@@ -65,10 +65,10 @@ In round 1, a type check or test can fail because another agent is halfway throu
 ## What only Christian can do
 
 **Needed before round 1 finishes**
-- [ ] **Support email.** Pick an address that can be public. A new one just for the app is best. Agents use `SUPPORT_EMAIL_HERE` until then.
+- [ ] **Support email.** Pick an address that can be public. A new one just for the app is best. Agents use `SUPPORT_EMAIL_HERE` until Christian has confirmed the address and it receives mail.
 - [x] **Minimum age: 18.** Decided by Christian on December 27, 2026. Set the App Store age rating to 18+ to match when filling in the store page.
 - [x] **Name on the policy: Spidr Studios.** Given by Christian on December 27, 2026.
-- [ ] **Is Spidr Studios a registered company?** If it isn't, the policy may also need the name of the person responsible. Never write anyone's legal name in this public repo unless Christian says to. The App Store shows an individual account holder's legal name as the seller. Showing a company name there needs an organization account, and [Apple doesn't accept trade names or DBAs for one](https://developer.apple.com/programs/enroll/).
+- [ ] **Registering Spidr Studios.** In progress. See [Moving to Spidr Studios](#moving-to-spidr-studios). Never write anyone's legal name in this public repo unless Christian says to.
 
 **Can start today**
 - [ ] The Apple account steps in [plan 5, part B](5-iphone-test.md#part-b-christian-the-apple-account).
@@ -77,6 +77,24 @@ In round 1, a type check or test can fail because another agent is halfway throu
 - [ ] Say yes to putting the website online (plan 4).
 - [ ] Say yes to deploying account deletion (plan 3).
 - [ ] Save the work: ask a normal Claude Code session to commit it and open a pull request.
+
+## Moving to Spidr Studios
+
+Registration is in progress as of December 27, 2026. Checked against Apple's pages the same day. This assumes the Apple account is an individual one, which plan 5, part B checks.
+
+**Until it is registered**
+- iPhone test builds and TestFlight can go ahead on the current account.
+- The App Store seller name is the account holder's legal name. [Apple doesn't offer another developer name](https://developer.apple.com/help/app-store-connect/create-an-app-record/set-your-developer-name) on an individual account.
+- The policy can say Spidr Studios. Apple's policy rule doesn't ask for an owner's name, but privacy laws in some places expect the responsible person or company to be named. Before a public launch, either finish the registration or have Christian decide whether to add a legal name.
+
+**Once it is registered (Christian)**
+- [ ] Have a legal entity, such as an LLC or corporation. [Apple doesn't accept a trade name or DBA](https://developer.apple.com/programs/enroll/).
+- [ ] Get a [D-U-N-S Number](https://developer.apple.com/support/D-U-N-S/) for it. It's a free business ID number that Apple uses to check companies.
+- [ ] Have a working public website and a work email on the studio's own domain. Apple refuses social media links and nearly empty pages, so don't count on the GitHub support page for this.
+- [ ] [Ask Apple to change the membership](https://developer.apple.com/help/account/membership/updating-your-account-information/) from individual to organization. A founder or cofounder has to ask, and Apple may want business documents.
+- [ ] Use the exact registered name in the policy, then check the seller name on the store page.
+
+To keep a legal name off the store page, wait for Apple to finish this change before the public release.
 
 ## Finished when
 
