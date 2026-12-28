@@ -295,4 +295,5 @@ test('Scholar Warrior aims for 185 to 200 lb from 5\'9" to 6\'0", and scales out
   assert.deepEqual(goal(68), [180, 194]);
   assert.deepEqual(goal(74), [195, 211]);
   assert.deepEqual(goalAt(physiqueOf(LS), 65).map(Math.round), [125, 135]);
+  assert.equal(physiqueOf(SW).calories, 2600);
 });
