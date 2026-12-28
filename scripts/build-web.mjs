@@ -16,10 +16,12 @@ for (const f of files) {
   js = js.replaceAll(url, `data:${TYPES[extname(f.name)]};base64,${readFileSync(path).toString('base64')}`);
 }
 const search = 'Fitmaxxing is a gym app preview in a dark, glowing blue game style. You accept a summons, enter your stats, pick the Scholar Warrior, Lightning Hunter or Precision Soldier physique, tick off daily missions, and follow a 4 or 3 day workout split with sets, rest timer, muscle maps and form clips. Also known as a leveling or quest fitness app.';
+// Lets scripts/discord.mjs know the desktop window is open. Does nothing anywhere else.
+const discord = `<script>{const m=/^#discord=(\\d+\\/\\w+)$/.exec(location.hash);if(m)new EventSource('http://127.0.0.1:'+m[1])}</script>`;
 const html = readFileSync('dist/index.html', 'utf8')
-  .replace(/<link rel="icon"[^>]*>/, '')
+  .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="data:image/png;base64,${readFileSync('assets/favicon.png').toString('base64')}">`)
   .replace('</title>', `</title>\n    <meta name="claude:search" content="${search}">`)
-  .replace('<head>', '<head>\n    <style>html,body{background:#03060D;margin:0}</style>')
+  .replace('<head>', '<head>\n    <style>html,body{background:#03060D;margin:0}</style>' + discord.replaceAll('$', '$$$$'))
   .replace(/<script src="[^"]*" defer><\/script>/, () => `<script>${js.replaceAll('</script', '<\\/script')}</script>`);
 mkdirSync('web-preview', { recursive: true });
 writeFileSync('web-preview/index.html', html);

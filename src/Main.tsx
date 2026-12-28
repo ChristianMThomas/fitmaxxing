@@ -6,6 +6,7 @@ import { exercisesOf, physiqueOf } from './data/physiques/index.ts';
 import { finishedWorkout, penaltyOpen } from './game/engine';
 import { useGame } from './game/store';
 import { ChooseSave, LoggedOut } from './screens/Account';
+import { Desktop } from './screens/Desktop';
 import { PenaltyNotice, RankUp } from './screens/Alerts';
 import { Home } from './screens/Home';
 import { Opening } from './screens/Opening';
@@ -13,6 +14,7 @@ import { Penalty } from './screens/Penalty';
 import { Profile } from './screens/Profile';
 import { PhysiqueScreen, StatsScreen } from './screens/Setup';
 import { ExerciseScreen, WorkoutList } from './screens/Workout';
+import { Frame, useWide } from './ui/Frame';
 import { buzz, T } from './ui/kit';
 import { C } from './ui/theme';
 
@@ -22,9 +24,13 @@ const TABS = [
   ['Physique', 'M4 6l5-2c1 2.5 5 2.5 6 0l5 2-3 7v7H7v-7z'],
   ['Profile', 'M12 4a4 4 0 1 0 .01 0M4 21c0-5 3.5-7 8-7s8 2 8 7'],
 ] as const;
-type Tab = (typeof TABS)[number][0];
+export type Tab = (typeof TABS)[number][0];
 
 export function Main() {
+  return <Frame><Screens /></Frame>;
+}
+
+function Screens() {
   const { state, question, loggedOut } = useGame();
   if (question) return <ChooseSave />;
   if (loggedOut && state.phase === 'opening') return <LoggedOut />;
@@ -44,6 +50,7 @@ function Game() {
   const [rankUp, setRankUp] = useState(false);
   /** When the current rest ends, or 0. It lives here so it survives moving between exercises. */
   const [restEnd, setRestEnd] = useState(0);
+  const wide = useWide();
 
   // A new day opens on the next workout, and in the Penalty Zone if one is due. So does progress from another phone.
   // Switching physiques only changes the workout, so it doesn't bring back a penalty the player put off.
@@ -68,11 +75,17 @@ function Game() {
   if (penalty && penaltyOpen(state)) return <Penalty close={() => setPenalty(false)} />;
   // For one frame after a switch, the old day number may not exist in the new plan.
   const shownSplit = Math.min(split, physiqueOf(state.physique).splits.length - 1);
-  if (exercise !== null && exercise < exercisesOf(state.physique, shownSplit).length) {
+  const opened = exercise !== null && exercise < exercisesOf(state.physique, shownSplit).length ? exercise : null;
+  const back = () => { setExercise(null); const f = finishedWorkout(state.day); if (f?.physique === state.physique && f.split === shownSplit) setTab('Home'); };
+  if (wide) {
+    // Leaving the Workout tab closes the exercise, so a narrowed window doesn't show it over another tab.
     return (
-      <ExerciseScreen key={`${shownSplit}:${exercise}`} split={shownSplit} index={exercise} go={setExercise} restEnd={restEnd} setRestEnd={setRestEnd}
-        back={() => { setExercise(null); const f = finishedWorkout(state.day); if (f?.physique === state.physique && f.split === shownSplit) setTab('Home'); }} />
+      <Desktop tabs={TABS} tab={tab} setTab={(t) => { if (t !== 'Workout') setExercise(null); setTab(t); }} split={shownSplit} setSplit={setSplit}
+        exercise={opened} setExercise={setExercise} back={back} restEnd={restEnd} setRestEnd={setRestEnd} openPenalty={() => setPenalty(true)} />
     );
+  }
+  if (opened !== null) {
+    return <ExerciseScreen key={`${shownSplit}:${opened}`} split={shownSplit} index={opened} go={setExercise} restEnd={restEnd} setRestEnd={setRestEnd} back={back} />;
   }
   return (
     <View style={{ flex: 1, backgroundColor: C.void }}>

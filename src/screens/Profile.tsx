@@ -57,15 +57,9 @@ function EraseProgress({ close }: { close: () => void }) {
   );
 }
 
-export function Profile({ onNextDay }: { onNextDay: () => void }) {
-  const { state, update, user } = useGame();
-  const insets = useSafeAreaInsets();
-  const [view, setView] = useState<'main' | 'stats' | 'erase' | 'login' | 'account'>('main');
-  if (view === 'stats') return <StatsScreen done={() => setView('main')} />;
-  if (view === 'login') return <LoginScreen close={() => setView('main')} />;
-  if (view === 'account' && user) return <AccountScreen close={() => setView('main')} />;
-  if (view === 'erase') return <EraseProgress close={() => setView('main')} />;
-
+/** Rank, level, rank progress and the three stats. */
+export function StatsWindow() {
+  const { state } = useGame();
   const xp = totalXp(state), lv = level(xp), c = liveCounters(state);
   const top = state.rank === RANKS.length - 1;
   const clears = state.day.rankedUp ? 0 : Math.min(CLEARS_PER_RANK_UP, state.clears + (dayCleared(state) && !state.day.off ? 1 : 0));
@@ -75,35 +69,49 @@ export function Profile({ onNextDay }: { onNextDay: () => void }) {
     </View>
   );
   return (
+    <SystemWindow mood={top ? 'gold' : 'blue'}>
+      <Tag mood={top ? 'gold' : 'blue'}>Profile</Tag>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+        <T allowFontScaling={false} accessibilityLabel={`Rank ${RANKS[state.rank]}`} style={[{ fontFamily: F.wideBold, fontSize: 72, lineHeight: 84 }, top ? [{ color: C.gold }, glows.gold] : glows.blue]}>{RANKS[state.rank]}</T>
+        <View style={{ flex: 1 }}>
+          <T tone="title" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>{state.name || 'Player'}</T>
+          <T tone="soft">Level {lv.level}</T>
+          <T tone="soft">{liveStreak(state)} day streak</T>
+        </View>
+      </View>
+      <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T tone="small">Next level</T><T tone="small">{lv.into} of {lv.need} XP</T></View>
+        <Bar value={lv.into / lv.need} />
+      </View>
+      {!top && (
+        <View style={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T tone="small">Next rank, {RANKS[state.rank + 1]}</T><T tone="small">{clears} of {CLEARS_PER_RANK_UP} days cleared</T></View>
+          <Bar value={clears / CLEARS_PER_RANK_UP} />
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', gap: 12, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 14 }}>
+        {stat('Strength', c.strength, 'Workouts', true)}
+        {stat('Stamina', c.stamina, 'Steps, walks')}
+        {stat('Agility', c.agility, 'Stretches')}
+      </View>
+    </SystemWindow>
+  );
+}
+
+export function Profile({ onNextDay }: { onNextDay: () => void }) {
+  const { state, update, user } = useGame();
+  const insets = useSafeAreaInsets();
+  const [view, setView] = useState<'main' | 'stats' | 'erase' | 'login' | 'account'>('main');
+  if (view === 'stats') return <StatsScreen done={() => setView('main')} />;
+  if (view === 'login') return <LoginScreen close={() => setView('main')} />;
+  if (view === 'account' && user) return <AccountScreen close={() => setView('main')} />;
+  if (view === 'erase') return <EraseProgress close={() => setView('main')} />;
+
+  return (
     <View style={{ flex: 1 }}>
       <Glow color="#09204A" y={0.35} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: insets.top + 16, paddingBottom: 32, gap: 24 }}>
-        <SystemWindow mood={top ? 'gold' : 'blue'}>
-          <Tag mood={top ? 'gold' : 'blue'}>Profile</Tag>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-            <T allowFontScaling={false} accessibilityLabel={`Rank ${RANKS[state.rank]}`} style={[{ fontFamily: F.wideBold, fontSize: 72, lineHeight: 84 }, top ? [{ color: C.gold }, glows.gold] : glows.blue]}>{RANKS[state.rank]}</T>
-            <View style={{ flex: 1 }}>
-              <T tone="title" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>{state.name || 'Player'}</T>
-              <T tone="soft">Level {lv.level}</T>
-              <T tone="soft">{liveStreak(state)} day streak</T>
-            </View>
-          </View>
-          <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T tone="small">Next level</T><T tone="small">{lv.into} of {lv.need} XP</T></View>
-            <Bar value={lv.into / lv.need} />
-          </View>
-          {!top && (
-            <View style={{ gap: 6 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T tone="small">Next rank, {RANKS[state.rank + 1]}</T><T tone="small">{clears} of {CLEARS_PER_RANK_UP} days cleared</T></View>
-              <Bar value={clears / CLEARS_PER_RANK_UP} />
-            </View>
-          )}
-          <View style={{ flexDirection: 'row', gap: 12, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 14 }}>
-            {stat('Strength', c.strength, 'Workouts', true)}
-            {stat('Stamina', c.stamina, 'Steps, walks')}
-            {stat('Agility', c.agility, 'Stretches')}
-          </View>
-        </SystemWindow>
+        <StatsWindow />
         <View style={{ borderWidth: 1, borderColor: C.line, backgroundColor: C.steel }}>
           <MenuRow first label="Edit my stats" sub="Height, weight, age, units" onPress={() => setView('stats')} />
           {state.paused

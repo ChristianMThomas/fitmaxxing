@@ -3,6 +3,7 @@ import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { goalAt, PHYSIQUES, physiqueOf, PLANNED_TOTAL, recommend } from '../data/physiques/index.ts';
 import { beginGame, Stats, switchPhysique } from '../game/engine';
+import type { Physique } from '../data/types';
 import { useGame } from '../game/store';
 import { Button, Choices, Enter, Glow, Slider, SystemWindow, T, Tag } from '../ui/kit';
 import { BodyOutline } from '../ui/BodyOutline';
@@ -46,21 +47,26 @@ export function StatsScreen({ done }: { done?: () => void }) {
   );
 }
 
-const Row = ({ a, b }: { a: string; b: string }) => (
+export const Row = ({ a, b }: { a: string; b: string }) => (
   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: C.line }}>
     <T tone="mute" style={{ fontSize: 15 }}>{a}</T><T tone="strong" style={{ fontSize: 15, flexShrink: 1, textAlign: 'right' }}>{b}</T>
   </View>
 );
 
+/** The goal weight range at the player's height, in their units. */
+export function goalRange(plan: Physique, { height, metric }: Stats) {
+  const [lo, hi] = goalAt(plan, height).map((lb) => Math.round(metric ? lb * KG : lb));
+  return `${lo} to ${hi} ${metric ? 'kg' : 'lb'}`;
+}
+
 /** Used at the end of setup, and as the Physique tab. */
 export function PhysiqueScreen({ setup }: { setup?: boolean }) {
   const { state, update } = useGame();
   const insets = useSafeAreaInsets();
-  const { height, weight, metric } = state.stats;
+  const { height, weight } = state.stats;
   const best = recommend(height, weight);
   const [shown, setShown] = useState(setup ? best : state.physique);
   const plan = physiqueOf(shown), picture = CHARACTERS[shown], current = !setup && shown === state.physique;
-  const [lo, hi] = goalAt(plan, height).map((lb) => Math.round(metric ? lb * KG : lb));
   return (
     <View style={{ flex: 1, backgroundColor: C.void }}>
       <Glow color="#0B2A5E" y={0.35} />
@@ -75,7 +81,7 @@ export function PhysiqueScreen({ setup }: { setup?: boolean }) {
           ? <Image source={picture} accessibilityLabel={`${plan.name} character`} style={{ height: 380, width: 210, alignSelf: 'center' }} />
           : <BodyOutline physique={plan} height={340} />}
         <View>
-          <Row a="Goal weight at your height" b={`${lo} to ${hi} ${metric ? 'kg' : 'lb'}`} />
+          <Row a="Goal weight at your height" b={goalRange(plan, state.stats)} />
           <Row a="How reachable" b={plan.reach} />
           <Row a="Trains most" b={plan.focus} />
           {plan.calories && <Row a="Calories" b={`${plan.calories.toLocaleString("en-US")} a day`} />}

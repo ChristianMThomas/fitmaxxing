@@ -63,18 +63,44 @@ function RestWindow({ state, open, children }: { state: State; open: number; chi
   );
 }
 
-export function Home({ openWorkout, openPhysique, openPenalty }: {
-  openWorkout: (split: number) => void; openPhysique: () => void; openPenalty: () => void;
-}) {
+/** Rank, name, level and XP. The desktop dashboard also shows the streak here. */
+export function PlayerBar({ streak }: { streak?: boolean }) {
+  const { state } = useGame();
+  const lv = level(totalXp(state));
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 4 }}>
+      <View accessible accessibilityLabel={`${RANKS[state.rank]} rank`} style={{ width: 56, height: 56, borderWidth: 1, borderColor: state.rank === 5 ? C.gold : C.spark, alignItems: 'center', justifyContent: 'center' }}>
+        <T allowFontScaling={false} style={[{ fontFamily: F.wideBold, fontSize: 30, lineHeight: 40 }, state.rank === 5 ? [{ color: C.gold }, glows.gold] : glows.blue]}>{RANKS[state.rank]}</T>
+      </View>
+      <View style={{ flex: 1, gap: 6 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+          <T tone="strong" numberOfLines={1} style={{ fontSize: 18, lineHeight: 25, flexShrink: 1 }}>{state.name || 'Player'}</T>
+          <T tone="small">Level {lv.level}, {lv.into} of {lv.need} XP</T>
+        </View>
+        <Bar value={lv.into / lv.need} />
+      </View>
+      {streak && <T tone="strong">{liveStreak(state)} day streak</T>}
+    </View>
+  );
+}
+
+export function PenaltyBanner({ open }: { open: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={open} style={{ marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1, borderColor: C.red, backgroundColor: '#14070D' }}>
+      <View style={{ flex: 1 }}><T tone="strong" color={C.redSoft}>Penalty Zone is open</T><T tone="small">Finish it today to protect your streak.</T></View>
+      <Chevron />
+    </Pressable>
+  );
+}
+
+/** Today's missions, or the rest day or paused window in their place. */
+export function MissionsWindow({ openWorkout }: { openWorkout: (split: number) => void }) {
   const { state, update } = useGame();
-  const insets = useSafeAreaInsets();
   const left = useTimeLeft();
   const list = missions(state);
   const open = list.filter((m) => !m.done).length;
-  const lv = level(totalXp(state));
   const streak = liveStreak(state);
   const finished = finishedWorkout(state.day);
-  const plan = physiqueOf(state.physique);
   const goal = nextGoal(state);
   const press = (m: Mission) => {
     if (m.id === 'workout') { openWorkout(finished?.physique === state.physique ? finished.split : state.split); return; }
@@ -97,58 +123,51 @@ export function Home({ openWorkout, openPhysique, openPenalty }: {
       ))}
     </View>
   );
+  return state.paused ? (
+    <SystemWindow>
+      <Tag>Paused</Tag>
+      <T tone="title" accessibilityRole="header">Recover first.</T>
+      <T tone="soft">Missions, penalties and rank drops are stopped.{state.streak > 0 ? ` Your ${state.streak} day streak is safe.` : ''}</T>
+      <Button label="I'm ready to train" onPress={() => update(resume)} />
+    </SystemWindow>
+  ) : state.day.kind === 'rest' ? (
+    <RestWindow key={state.today} state={state} open={open}>{rows}</RestWindow>
+  ) : (
+    <SystemWindow>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Tag>{state.day.kind === 'jog' ? 'Jog day' : 'Today'}</Tag><T tone="small">{left}</T>
+      </View>
+      <T tone="title" accessibilityRole="header">{open === 0 ? 'Day cleared.' : `${open} mission${open === 1 ? '' : 's'} left`}</T>
+      {rows}
+      <View style={{ paddingTop: 14, borderTopWidth: 1, borderTopColor: C.line }}>
+        {open === 0
+          ? <T tone="small">{state.day.off ? 'Your streak starts counting again tomorrow.' : `${streak} day streak. ${goal.title} ${goalDay(state, goal.date)}.`}</T>
+          : state.cycle === 0
+            ? <T tone="small">Your first day is free. From tomorrow, a missed mission opens the <T tone="strong" color="#FF6B81" style={{ fontSize: 14 }}>Penalty Zone</T>.</T>
+            : <T tone="small">Miss one and tomorrow opens in the <T tone="strong" color="#FF6B81" style={{ fontSize: 14 }}>Penalty Zone</T>.</T>}
+      </View>
+    </SystemWindow>
+  );
+}
+
+export function Home({ openWorkout, openPhysique, openPenalty }: {
+  openWorkout: (split: number) => void; openPhysique: () => void; openPenalty: () => void;
+}) {
+  const { state } = useGame();
+  const insets = useSafeAreaInsets();
+  const plan = physiqueOf(state.physique);
   return (
     <View style={{ flex: 1 }}>
       <Glow color="#09204A" y={0.4} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 16, paddingBottom: 24, gap: 18 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 4 }}>
-          <View accessible accessibilityLabel={`${RANKS[state.rank]} rank`} style={{ width: 56, height: 56, borderWidth: 1, borderColor: state.rank === 5 ? C.gold : C.spark, alignItems: 'center', justifyContent: 'center' }}>
-            <T allowFontScaling={false} style={[{ fontFamily: F.wideBold, fontSize: 30, lineHeight: 40 }, state.rank === 5 ? [{ color: C.gold }, glows.gold] : glows.blue]}>{RANKS[state.rank]}</T>
-          </View>
-          <View style={{ flex: 1, gap: 6 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-              <T tone="strong" numberOfLines={1} style={{ fontSize: 18, lineHeight: 25, flexShrink: 1 }}>{state.name || 'Player'}</T>
-              <T tone="small">Level {lv.level}, {lv.into} of {lv.need} XP</T>
-            </View>
-            <Bar value={lv.into / lv.need} />
-          </View>
-        </View>
+        <PlayerBar />
 
-        {penaltyOpen(state) && (
-          <Pressable accessibilityRole="button" onPress={openPenalty} style={{ marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1, borderColor: C.red, backgroundColor: '#14070D' }}>
-            <View style={{ flex: 1 }}><T tone="strong" color={C.redSoft}>Penalty Zone is open</T><T tone="small">Finish it today to protect your streak.</T></View>
-            <Chevron />
-          </Pressable>
-        )}
+        {penaltyOpen(state) && <PenaltyBanner open={openPenalty} />}
 
         <WeekCalendar key={`${state.physique}:${state.workoutDays}`} />
 
         <Enter style={{ marginHorizontal: 16 }}>
-          {state.paused ? (
-            <SystemWindow>
-              <Tag>Paused</Tag>
-              <T tone="title" accessibilityRole="header">Recover first.</T>
-              <T tone="soft">Missions, penalties and rank drops are stopped.{state.streak > 0 ? ` Your ${state.streak} day streak is safe.` : ''}</T>
-              <Button label="I'm ready to train" onPress={() => update(resume)} />
-            </SystemWindow>
-          ) : state.day.kind === 'rest' ? (
-            <RestWindow key={state.today} state={state} open={open}>{rows}</RestWindow>
-          ) : (
-            <SystemWindow>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Tag>{state.day.kind === 'jog' ? 'Jog day' : 'Today'}</Tag><T tone="small">{left}</T>
-              </View>
-              <T tone="title" accessibilityRole="header">{open === 0 ? 'Day cleared.' : `${open} mission${open === 1 ? '' : 's'} left`}</T>
-              {rows}
-              <View style={{ paddingTop: 14, borderTopWidth: 1, borderTopColor: C.line }}>
-                {open === 0
-                  ? <T tone="small">{state.day.off ? 'Your streak starts counting again tomorrow.' : `${streak} day streak. ${goal.title} ${goalDay(state, goal.date)}.`}</T>
-                  : state.cycle === 0
-                    ? <T tone="small">Your first day is free. From tomorrow, a missed mission opens the <T tone="strong" color="#FF6B81" style={{ fontSize: 14 }}>Penalty Zone</T>.</T>
-                    : <T tone="small">Miss one and tomorrow opens in the <T tone="strong" color="#FF6B81" style={{ fontSize: 14 }}>Penalty Zone</T>.</T>}
-              </View>
-            </SystemWindow>
-          )}
+          <MissionsWindow openWorkout={openWorkout} />
         </Enter>
 
         <Pressable accessibilityRole="button" onPress={openPhysique} style={({ pressed }) => ({ marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, borderWidth: 1, borderColor: C.edge, backgroundColor: C.steel, opacity: pressed ? 0.7 : 1 })}>

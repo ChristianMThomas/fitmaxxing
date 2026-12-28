@@ -1,10 +1,13 @@
 # Fitmaxxing
 
-An iPhone gym app with daily missions, ranks and penalties. It has three physiques so far: Scholar Warrior (4 day split), Lightning Hunter (3 day split) and Precision Soldier (4 day split). Players pick their workout days on the Home calendar. Rest days are optional and never open a penalty.
+An iPhone gym app with daily missions, ranks and penalties. It has three physiques so far: Scholar Warrior (4 day split), Lightning Hunter (3 day split) and Precision Soldier (4 day split). Players pick their workout days on the Home calendar. Rest days are optional and never open a penalty. A browser window 1024px wide or more gets a desktop dashboard with a side menu, for checking progress at home.
 
 - `npm install`, then `npm start` to run it, or `npm run web` for the browser
 - `npm test` checks the game rules, `npm run typecheck` checks the types
 - `npm run build:web` makes one shareable page at `web-preview/index.html`
+- `npm run desktop` opens that page in its own window with Microsoft Edge, building it first if it's missing. Use `npm run desktop -- --build` to rebuild after a change. Desktop progress is saved on that computer only and doesn't show the phone's progress yet.
+- On Windows, double-click `Fitmaxxing.cmd` to do the same as `npm run desktop`
+- `scripts/discord.mjs` shows "Playing Fitmaxxing" and the logo on Discord while that window is open. The logo comes from the App Icon of the Fitmaxxing app in the Discord Developer Portal.
 
 | Where | What |
 | --- | --- |
