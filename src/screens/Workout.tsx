@@ -5,6 +5,7 @@ import { exercisesOf, physiqueOf, sectionOf, setsOf } from '../data/physiques/in
 import type { Exercise, MapKey } from '../data/types';
 import { afterSet, setSets, setsDone, splitSetsDone, toggleHabit } from '../game/engine';
 import { useGame } from '../game/store';
+import { useSteps } from '../ui/AppleHealth';
 import { Clip } from '../ui/Clip';
 import { Button, buzz, Check, Chevron, Glow, SystemWindow, T, useReduceMotion } from '../ui/kit';
 import { BLANKS, CLIPS, MAPS } from '../ui/media';
@@ -34,6 +35,7 @@ const Heading = ({ children }: { children: string }) => (
 export function WorkoutList({ split, onSplit, open }: { split: number; onSplit: (i: number) => void; open: (index: number) => void }) {
   const { state, update } = useGame();
   const insets = useSafeAreaInsets();
+  const steps = useSteps();
   const physique = physiqueOf(state.physique), id = physique.id;
   const plan = physique.splits[split], all = exercisesOf(id, split), day = state.day;
   const isDone = (e: Exercise) => setsDone(day, id, split, e.id) >= e.sets;
@@ -75,9 +77,9 @@ export function WorkoutList({ split, onSplit, open }: { split: number; onSplit: 
           <View key={s.title}>
             {s.title !== 'Workout' ? <Heading>{s.circuit ? `${s.title}, ${rounds(s.exercises[0].sets)}` : s.title}</Heading> : <View style={{ height: 16 }} />}
             {s.steps && (
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: day.steps }} accessibilityLabel="10,000 steps" onPress={() => { buzz.light(); update((g) => toggleHabit(g, 'steps')); }}
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: day.steps }} accessibilityLabel="10,000 steps" onPress={() => { buzz.light(); if (!(day.steps && steps?.reached)) update((g) => toggleHabit(g, 'steps')); }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderTopWidth: 1, borderTopColor: C.line }}>
-                <View style={{ flex: 1, gap: 2 }}><T tone="strong">{physique.dailySteps ? 'Steps' : 'Morning steps'}</T><T tone="small">10,000, ticked by hand for now</T></View>
+                <View style={{ flex: 1, gap: 2 }}><T tone="strong">{physique.dailySteps || steps ? 'Steps' : 'Morning steps'}</T><T tone="small">{steps?.text ?? '10,000, ticked by hand for now'}</T></View>
                 <Check on={day.steps} />
               </Pressable>
             )}
