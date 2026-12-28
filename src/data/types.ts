@@ -44,8 +44,11 @@ export type Physique = {
   look: string;
   focus: string;
   reach: string;
-  /** Goal weight range in pounds at a given height in inches. A rough estimate from the look, not advice. */
-  goal: { at: number; pounds: [number, number] };
+  /**
+   * Goal weight range in pounds, for players within these heights in inches. Shorter and taller players get it
+   * scaled to their height. Not advice.
+   */
+  goal: { heights: [number, number]; pounds: [number, number] };
   /** A set number for every player, if Christian has chosen one. */
   calories?: number;
   /** The suggested week, Monday first. Players can pick their own workout days, one for each split. */

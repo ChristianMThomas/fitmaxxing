@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exercisesOf, PHYSIQUES, physiqueOf, recommend, setsOf } from '../src/data/physiques/index.ts';
+import { exercisesOf, goalAt, PHYSIQUES, physiqueOf, recommend, setsOf } from '../src/data/physiques/index.ts';
 import type { PhysiqueId } from '../src/data/types.ts';
 import * as g from '../src/game/engine.ts';
 
@@ -284,5 +284,15 @@ test('progress from version 2 keeps everything and gets the suggested days', () 
 test('height and weight pick the recommended physique', () => {
   assert.equal(recommend(65, 120), LS);
   assert.equal(recommend(65, 160), 'precision-soldier');
-  assert.equal(recommend(70, 150), SW);
+  assert.equal(recommend(67, 135), LS);
+  assert.equal(recommend(67, 190), SW);
+  for (const height of [68, 69, 70, 72, 76]) assert.equal(recommend(height, 150), SW);
+});
+
+test('Scholar Warrior aims for 185 to 200 lb from 5\'9" to 6\'0", and scales outside that', () => {
+  const goal = (height: number) => goalAt(physiqueOf(SW), height).map(Math.round);
+  for (const height of [69, 70, 72]) assert.deepEqual(goal(height), [185, 200]);
+  assert.deepEqual(goal(68), [180, 194]);
+  assert.deepEqual(goal(74), [195, 211]);
+  assert.deepEqual(goalAt(physiqueOf(LS), 65).map(Math.round), [125, 135]);
 });

@@ -189,7 +189,8 @@ export const scholarWarrior: Physique = {
   look: 'Fuller and balanced, nothing oversized',
   focus: 'Even all over',
   reach: 'Years of work',
-  goal: { at: 70, pounds: [170, 185] },
+  // Set by Christian on 2026-12-27: 5'9" to 6'0", about 185 to 200 lb.
+  goal: { heights: [69, 72], pounds: [185, 200] },
   week: ['gym', 'gym', 'rest', 'gym', 'gym', 'rest', 'rest'],
   dailySteps: false,
   cardio: '10,000 steps every gym day',

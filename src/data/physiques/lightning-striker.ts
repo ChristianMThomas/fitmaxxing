@@ -137,7 +137,7 @@ export const lightningStriker: Physique = {
   look: 'Slimmest, light and quick',
   focus: 'Shoulders and abs',
   reach: 'Reachable',
-  goal: { at: 65, pounds: [125, 135] },
+  goal: { heights: [65, 65], pounds: [125, 135] },
   calories: 2200,
   week: ['gym', 'rest', 'gym', 'rest', 'gym', 'jog', 'rest'],
   dailySteps: true,
