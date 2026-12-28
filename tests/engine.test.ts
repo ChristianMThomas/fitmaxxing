@@ -289,11 +289,11 @@ test('height and weight pick the recommended physique', () => {
   for (const height of [68, 69, 70, 72, 76]) assert.equal(recommend(height, 150), SW);
 });
 
-test('Scholar Warrior aims for 185 to 200 lb from 5\'9" to 6\'0", and scales outside that', () => {
+test('Scholar Warrior aims for 170 to 185 lb from 5\'9" to 6\'0", and scales outside that', () => {
   const goal = (height: number) => goalAt(physiqueOf(SW), height).map(Math.round);
-  for (const height of [69, 70, 72]) assert.deepEqual(goal(height), [185, 200]);
-  assert.deepEqual(goal(68), [180, 194]);
-  assert.deepEqual(goal(74), [195, 211]);
+  for (const height of [69, 70, 72]) assert.deepEqual(goal(height), [170, 185]);
+  assert.deepEqual(goal(68), [165, 180]);
+  assert.deepEqual(goal(74), [180, 195]);
   assert.deepEqual(goalAt(physiqueOf(LS), 65).map(Math.round), [125, 135]);
   assert.equal(physiqueOf(SW).calories, 2600);
 });
