@@ -102,6 +102,12 @@ Write pass or fail beside each one, with a screenshot of anything wrong.
 - [ ] Turn on airplane mode, do a set, turn it off. The set is saved
 - [ ] Log in with "Hide My Email", if you have a second Apple Account to try
 
+**Apple Health, only if the steps feature is in this build**
+- [ ] "Connect Apple Health" opens Apple's permission screen, which asks to read steps only
+- [ ] The step count matches the Health app, and 10,000 steps ticks the mission
+- [ ] Refuse access. The app still works, and steps can be ticked by hand
+- [ ] The privacy policy and the App Store description both mention Apple Health
+
 **The fixes**
 - [ ] No "Video coming", "coming later" or "for now" anywhere
 - [ ] Privacy policy and Help open from Profile

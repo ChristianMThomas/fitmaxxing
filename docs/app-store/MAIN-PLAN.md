@@ -40,6 +40,11 @@ The lead agent updates the Status column.
 
 **Round 1, at the same time:** plans 1, 2 and 3, plus part A of plan 5 (checks only, it changes nothing). None of these share a file.
 
+**Apple Health steps.** Automatic steps are built on the branch `apple-health-steps`, which isn't merged yet (checked December 28, 2026). It changes `src/screens/Workout.tsx`, `src/game/account.ts` and `src/Main.tsx`, which plans 1 and 3 also change.
+- Before round 1, ask Christian whether steps go in this release. If yes, merge that branch into the working branch first, so nothing has to be fixed twice.
+- To tell if it's in, look for `@kingstinct/react-native-healthkit` in `package.json`. Plans 1, 2, 3 and 5 say what changes when it is.
+- If it gets merged after plan 2 is done, update the privacy policy before any build goes to Apple.
+
 **Round 2, after plan 3 is done:** plan 4. It edits `src/screens/Account.tsx`, which plan 3 also edits, and it uses the page style for the policy from plan 2.
 
 **Round 3, checks:** `security-reviewer` reviews plans 3 and 4. `tester` runs the tests and goes through every "Done when" list. Problems go back to the agent that built it.

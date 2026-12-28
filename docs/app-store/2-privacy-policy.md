@@ -17,6 +17,7 @@ The policy must match the code, so check each fact yourself:
 - `src/lib/auth.ts`: what Apple login asks for
 - `src/game/account.ts` and `supabase/migrations/`: what is sent and stored
 - `package.json`: outside code. There are no ads or analytics today
+- `src/lib/steps.ts`, if it exists: what is read from Apple Health
 - [Plan 3](3-account-deletion.md): how deletion will work
 
 ## What the page must say
@@ -38,13 +39,20 @@ The policy must match the code, so check each fact yourself:
 
 - Plain words and short sections. No copied legal template.
 - Don't promise anything the code doesn't do. If you can't confirm a fact, such as whether Supabase keeps backups on our plan, put it in your report as a question.
-- Don't mention Apple Health, photos or friends. They aren't built. The policy gets updated when they are.
+- Don't mention photos or friends. They aren't built. The policy gets updated when they are.
+- **Apple Health:** If `package.json` lists `@kingstinct/react-native-healthkit`, the policy must cover it. Otherwise, leave it out. Check each point against `src/lib/steps.ts` and `src/game/account.ts`:
+  - with permission, the app reads the step count from Apple Health, and nothing else. It never writes to Apple Health;
+  - it's used only to tick the 10,000 steps mission;
+  - the count stays on the iPhone. For players with an account, only the finished mission and the progress it earns are saved;
+  - it's never used for ads, marketing or data mining, and never shared or sold ([guidelines 5.1.2(vi) and 5.1.3](https://developer.apple.com/app-store/review/guidelines/#health-and-health-research));
+  - players can turn access off in the Health app, and tick steps by hand instead.
 - One simple HTML page that works on a phone. Dark background, readable text, no scripts, no outside fonts, no cookies. Put the styles in a `<style>` tag.
 - This is a careful draft, not legal advice. Say so in your report, not on the page.
 
 ## Done when
 
 - [ ] All 12 points are covered, and each data item was checked against the code
+- [ ] Apple Health is covered if the steps feature is in, and not mentioned if it isn't
 - [ ] It reads well on a phone
 - [ ] No placeholders are left
 - [ ] The report lists every open question for Christian

@@ -47,6 +47,7 @@ Asking for a fresh code replaces the idea in `handoff.md` of saving Apple's toke
 - **`src/lib/auth.ts`:** add `deleteAccount()`. If the player closes Apple's sheet, nothing is deleted. If the sheet fails for another reason, send `code: null`.
 - **`src/game/account.ts`:** add a `deleteAccount` method.
   - Stop saving while it runs, so an autosave can't clash with it.
+  - If `package.json` lists `@kingstinct/react-native-healthkit`, `tick()` is async and reads steps, and `GameStore.open` takes a steps source as its fourth argument. A step reading that finishes during or after deletion must not bring old progress back. Add a test for that.
   - On success, clear the phone the way `logOut` does, but go to the opening instead of the logged out screen.
   - On failure, change nothing and let the player try again.
 - **`src/screens/DeleteAccount.tsx`:** the confirm, working, failed and finished screens. If `appleUnlinked` is false, the finished screen explains how to remove Fitmaxxing by hand in iPhone Settings, under the Apple Account's Sign in with Apple list.

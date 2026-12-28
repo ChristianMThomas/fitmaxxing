@@ -15,7 +15,7 @@ No new videos are needed. The lit muscle map and the written steps are already a
 ## Steps
 
 1. **`src/screens/Workout.tsx`, `ExerciseScreen`:** remove the "Video coming" badge. Exercises with a clip keep the Clip and Muscles switch. The others show only the lit map.
-2. **`src/screens/Workout.tsx`, `WorkoutList`:** change "10,000, ticked by hand for now" to "10,000, tick it when you are done".
+2. **`src/screens/Workout.tsx`, `WorkoutList`:** change "10,000, ticked by hand for now" to "10,000, tick it when you are done". If `package.json` lists `@kingstinct/react-native-healthkit`, this text is the fallback in `steps?.text ?? '...'`. Change only the fallback and keep the rest of the line.
 3. **`src/game/engine.ts`, `missions`:** change the steps text to "Every day, tick it when you are done" and "In the morning, tick it when you are done".
 4. **`src/screens/Setup.tsx`, `PhysiqueScreen`:** keep "Goal weight is a rough estimate." and remove the sentence about more physiques coming later. Then remove `PLANNED_TOTAL`, which nothing else uses.
 5. **`src/data/types.ts`:** update the comment on `clip`, which still mentions "Video coming".
