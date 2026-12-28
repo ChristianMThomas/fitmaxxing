@@ -7,6 +7,7 @@ import {
 } from '../game/engine';
 import { useGame } from '../game/store';
 import { Bar, Button, buzz, Check, Chevron, Enter, Glow, glows, SystemWindow, T, Tag } from '../ui/kit';
+import { ConnectHealth, useSteps } from '../ui/AppleHealth';
 import { C, F } from '../ui/theme';
 import { WEEKDAYS, WeekCalendar } from '../ui/WeekCalendar';
 
@@ -97,13 +98,15 @@ export function PenaltyBanner({ open }: { open: () => void }) {
 export function MissionsWindow({ openWorkout }: { openWorkout: (split: number) => void }) {
   const { state, update } = useGame();
   const left = useTimeLeft();
-  const list = missions(state);
+  const steps = useSteps();
+  const list = missions(state).map((m) => (m.id === 'steps' && steps ? { ...m, sub: steps.text } : m));
   const open = list.filter((m) => !m.done).length;
   const streak = liveStreak(state);
   const finished = finishedWorkout(state.day);
   const goal = nextGoal(state);
   const press = (m: Mission) => {
     if (m.id === 'workout') { openWorkout(finished?.physique === state.physique ? finished.split : state.split); return; }
+    if (m.id === 'steps' && m.done && steps?.reached) { buzz.light(); return; }
     if (m.done) buzz.light(); else buzz.success();
     const id = m.id;
     update((s) => toggleHabit(s, id));
@@ -121,6 +124,7 @@ export function MissionsWindow({ openWorkout }: { openWorkout: (split: number) =
           {m.id === 'workout' && <Chevron />}
         </Pressable>
       ))}
+      {list.some((m) => m.id === 'steps' && !m.done) && <ConnectHealth />}
     </View>
   );
   return state.paused ? (

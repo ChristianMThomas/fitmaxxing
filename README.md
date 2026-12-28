@@ -63,4 +63,4 @@ Your progress is saved in Edge on that computer. Clearing Edge's browsing data c
 
 **Adding a form clip:** put `name.mp4` and a first-frame `name.jpg` in `assets/clips/`, add them to `ClipKey` and `CLIPS`, then set `clip` on the exercise. Only add clips whose form has been checked.
 
-Progress is saved on the device. Players can log in with Apple on iPhone to also save it to Supabase (`src/lib/auth.ts`, `src/game/account.ts`, `supabase/`). The browser version has no login. There is no Apple Health yet. The Saira font is under the Open Font License (`assets/fonts/OFL.txt`).
+Progress is saved on the device. Players can log in with Apple on iPhone to also save it to Supabase (`src/lib/auth.ts`, `src/game/account.ts`, `supabase/`). The browser version has no login. On iPhone, players can connect Apple Health to count steps (`src/lib/steps.ts`). It only reads steps, the count is never saved to the account, and it needs a real build because Expo Go doesn't include it. The Saira font is under the Open Font License (`assets/fonts/OFL.txt`).

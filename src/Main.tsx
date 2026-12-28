@@ -41,7 +41,7 @@ function Screens() {
 }
 
 function Game() {
-  const { state, update } = useGame();
+  const { state, update, rankedOvernight, store } = useGame();
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>('Home');
   const [split, setSplit] = useState(state.split);
@@ -71,7 +71,7 @@ function Game() {
   }, [state.day.rankedUp]);
 
   if (state.notice) return <PenaltyNotice notice={state.notice} close={() => update((s) => ({ ...s, notice: null }))} />;
-  if (rankUp) return <RankUp rank={state.rank} close={() => setRankUp(false)} />;
+  if (rankUp || rankedOvernight) return <RankUp rank={state.rank} close={() => { setRankUp(false); if (rankedOvernight) store.seenRankUp(); }} />;
   if (penalty && penaltyOpen(state)) return <Penalty close={() => setPenalty(false)} />;
   // For one frame after a switch, the old day number may not exist in the new plan.
   const shownSplit = Math.min(split, physiqueOf(state.physique).splits.length - 1);

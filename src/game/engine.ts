@@ -10,6 +10,7 @@ export const DAILY_XP_CAP = 100;
 export const SKIP_XP_LOSS = 30;
 export const SKIPS_PER_RANK_DROP = 3;
 export const CLEARS_PER_RANK_UP = 7;
+export const STEP_GOAL = 10000;
 
 export type Stats = { height: number; weight: number; age: number; lifting: 0 | 1 | 2; metric: boolean };
 export type Counters = { strength: number; stamina: number; agility: number };
@@ -250,6 +251,9 @@ export function switchPhysique(s: State, id: PhysiqueId): State {
 export const beginGame = (s: State, id: PhysiqueId): State => ({ ...refitToday(switchPhysique(s, id)), phase: 'app' });
 export const toggleHabit = (s: State, habit: Habit): State =>
   checkRankUp({ ...s, day: { ...s.day, [habit]: !s.day[habit] } });
+/** Apple Health counted enough steps. Unlike a tap, this never unticks. */
+export const reachSteps = (s: State): State =>
+  (s.phase !== 'app' || s.paused || s.day.steps ? s : checkRankUp({ ...s, day: { ...s.day, steps: true } }));
 export const finishPenalty = (s: State): State =>
   checkRankUp({ ...s, skips: 0, day: { ...s.day, penaltyDone: true } });
 
@@ -294,12 +298,15 @@ export function nextDay(s: State): State {
   return n;
 }
 
-/** Moves the game forward to the given date, one day at a time. */
-export function catchUp(s: State, today: string): State {
+/**
+ * Moves the game forward to the given date, one day at a time.
+ * `finish` can add steps the app didn't see to each day, before that day is judged.
+ */
+export function catchUp(s: State, today: string, finish = (day: State) => day): State {
   if (s.phase !== 'app') return s.today === today ? s : { ...s, today };
   let n = s;
-  while (n.today < today) n = nextDay(n);
-  return n;
+  while (n.today < today) n = nextDay(finish(n));
+  return finish(n);
 }
 
 /** Brings progress saved by an older version up to date. */

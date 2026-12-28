@@ -1,4 +1,4 @@
-import { catchUp, migrate, newGame, type State } from './engine.ts';
+import { addDays, catchUp, migrate, newGame, reachSteps, type State, STEP_GOAL } from './engine.ts';
 import { type Cloud, keepCloud, keepPhone, type Link, type Remote, sync, type SyncResult } from './sync.ts';
 
 export type User = { id: string; email: string | null };
@@ -10,6 +10,13 @@ export type Auth = {
   /** Calls back when the server ends the login, for example after the account was deleted. */
   onEnded: (call: () => void) => () => void;
   saves: (user: User) => Remote;
+};
+export type Steps = {
+  /** 'ask' until the player has answered Apple's permission screen. Apple never says what they answered. */
+  status: () => Promise<'none' | 'ask' | 'on'>;
+  connect: () => Promise<void>;
+  /** Steps on each date since `from`. Days without steps can be missing. */
+  read: (from: string) => Promise<Record<string, number>>;
 };
 export type Disk = {
   getItem: (key: string) => Promise<string | null>;
@@ -28,12 +35,19 @@ export type Snapshot = Meta & {
   status: 'idle' | 'saving' | 'offline' | 'updateApp';
   /** The account's copy, while the player has to pick between it and this phone's. */
   question: Cloud | null;
+  health: 'none' | 'ask' | 'on';
+  /** Null when steps are ticked by hand. Kept out of `state`, so the count never leaves this phone. */
+  stepsToday: number | null;
+  /** Yesterday's steps gave a new rank while the app was closed. */
+  rankedOvernight: boolean;
 };
 export type LoginResult = 'ok' | 'cancelled' | 'offline' | 'updateApp' | 'failed';
 
 export const GAME_KEY = 'fitmaxxing.v1', META_KEY = 'fitmaxxing.account.v1';
 const NO_ACCOUNT: Meta = { user: null, link: null, changed: false, loggedOut: false };
 const ROUNDS = 5;
+/** How far back to look for steps, how long to wait for them, and how often to retry before opening a new day without them. */
+const STEP_DAYS = 30, STEPS_WAIT_MS = 3000, STEP_TRIES = 3;
 
 /** Holds the game on this phone, and keeps it in step with the account when there is one. */
 export class GameStore {
@@ -47,22 +61,31 @@ export class GameStore {
   /** Someone who is logging in, until their progress has arrived. */
   private pending: User | null = null;
   private edits = 0;
+  private steps: Steps | null;
+  /** Steps by real date. */
+  private walked: Record<string, number> = {};
+  private missed = 0;
 
-  private constructor(disk: Disk, auth: Auth | null, today: (offset?: number) => string, state: State, meta: Meta) {
+  private constructor(disk: Disk, auth: Auth | null, today: (offset?: number) => string, steps: Steps | null, state: State, meta: Meta) {
     this.disk = disk;
     this.auth = auth;
     this.today = today;
-    this.snap = { ...meta, state, status: 'idle', question: null };
+    this.steps = steps;
+    this.snap = { ...meta, state, status: 'idle', question: null, health: 'none', stepsToday: null, rankedOvernight: false };
     auth?.onEnded(() => this.ended());
   }
 
-  static async open(disk: Disk, auth: Auth | null, today: (offset?: number) => string): Promise<GameStore> {
+  static async open(disk: Disk, auth: Auth | null, today: (offset?: number) => string, steps: Steps | null = null): Promise<GameStore> {
     // Storage can be blocked in a browser preview. Start fresh instead of failing.
     const read = async (key: string) => { try { return JSON.parse((await disk.getItem(key)) ?? 'null'); } catch { return null; } };
     const [raw, meta] = await Promise.all([read(GAME_KEY), read(META_KEY)]);
     const saved = migrate(raw);
-    if (!saved) return new GameStore(disk, auth, today, newGame(today()), { ...NO_ACCOUNT, ...meta, link: null, changed: false });
-    return new GameStore(disk, auth, today, catchUp(saved, today(saved.dayOffset)), { ...NO_ACCOUNT, ...meta });
+    const store = saved
+      ? new GameStore(disk, auth, today, steps, saved, { ...NO_ACCOUNT, ...meta })
+      : new GameStore(disk, auth, today, steps, newGame(today()), { ...NO_ACCOUNT, ...meta, link: null, changed: false });
+    store.missed = STEP_TRIES;
+    await store.tick();
+    return store;
   }
 
   get = () => this.snap;
@@ -86,11 +109,57 @@ export class GameStore {
     this.set({ state, changed: true });
   };
   reset = () => this.update(() => newGame(this.today()));
-  /** Opens the new day when there is one. Not a change by the player, so it does not count as one. */
-  tick = () => {
-    const state = catchUp(this.snap.state, this.today(this.snap.state.dayOffset));
-    if (state !== this.snap.state) this.set({ state });
+  /** Opens the new day when there is one, after counting the last steps of the old one. */
+  tick = async () => {
+    if (this.steps && !(await this.readSteps(this.steps))) return;
+    const before = this.snap.state, { state, earned } = this.bringUp(before);
+    const stepsToday = this.snap.health === 'on' ? this.stepsOn(state) : null;
+    if (state === before && stepsToday === this.snap.stepsToday) return;
+    // A new day by itself is not a change by the player, but steps are.
+    if (earned) this.edits++;
+    this.set({
+      state, stepsToday, changed: this.snap.changed || earned,
+      rankedOvernight: this.snap.rankedOvernight || (state.today !== before.today && state.rank > before.rank),
+    });
   };
+  private stepsOn = (s: State) => this.walked[addDays(s.today, -s.dayOffset)] ?? 0;
+  private bringUp(s: State): { state: State; earned: boolean } {
+    let earned = false;
+    const state = catchUp(s, this.today(s.dayOffset), (day) => {
+      const next = this.stepsOn(day) >= STEP_GOAL ? reachSteps(day) : day;
+      earned ||= next !== day;
+      return next;
+    });
+    return { state, earned };
+  }
+  /** False while a new day should wait, because steps can't be read when the phone is locked. */
+  private async readSteps(steps: Steps): Promise<boolean> {
+    const { today, dayOffset } = this.snap.state;
+    const real = addDays(today, -dayOffset), oldest = addDays(this.today(), -STEP_DAYS);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('Apple Health took too long')), STEPS_WAIT_MS); });
+    const read = async () => {
+      const health = await steps.status();
+      return { health, walked: health === 'on' ? await steps.read(real < oldest ? oldest : real) : {} };
+    };
+    try {
+      const { health, walked } = await Promise.race([read(), late]);
+      this.walked = walked;
+      this.missed = 0;
+      if (health !== this.snap.health) this.set({ health });
+      return true;
+    } catch {
+      const newDay = this.snap.state.today < this.today(this.snap.state.dayOffset);
+      return !newDay || ++this.missed > STEP_TRIES;
+    } finally { clearTimeout(timer); }
+  }
+  /** Opens Apple's permission screen. False if it could not open. */
+  connectHealth = async (): Promise<boolean> => {
+    try { await this.steps?.connect(); } catch { return false; }
+    await this.tick();
+    return true;
+  };
+  seenRankUp = () => this.set({ rankedOvernight: false });
 
   /** True once the phone and the account match. */
   syncNow = (): Promise<boolean> => (this.running ??= this.run().finally(() => { this.running = null; }));
@@ -120,7 +189,10 @@ export class GameStore {
     if (result.kind === 'choose') { this.set({ status: 'idle', question: result.cloud }); return false; }
     const { state, link } = result;
     if (state === sent) this.set({ link, changed: edits !== this.edits, status: 'idle', question: null });
-    else this.set({ state: catchUp(state, this.today(state.dayOffset)), link, changed: false, status: 'idle', question: null });
+    else {
+      const { state: now, earned } = this.bringUp(state);
+      this.set({ state: now, link, changed: earned, status: 'idle', question: null });
+    }
     return true;
   }
 
