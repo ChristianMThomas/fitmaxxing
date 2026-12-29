@@ -25,7 +25,7 @@ const abFinisher: Section = {
       'Lift your body in one straight line, resting on your upper back.',
       'Lower slowly. Bend your knees if your lower back arches.',
     ], { clip: 'dragon-fly' }),
-    ex('side-crunches', 'Side crunches', 'obl', 'Obliques, abs', [
+    ex('side-crunches', 'Bicycle crunches', 'obl', 'Obliques, abs', [
       'Lie on your back with your hands by your head and your knees up.',
       'Crunch up and turn one elbow toward the opposite knee.',
       'Come back down with control, then turn the other elbow to the other knee.',
