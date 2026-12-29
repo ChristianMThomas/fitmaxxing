@@ -33,6 +33,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Fitmaxxing rules
 
+- **No AI credits on GitHub.** Never add `Co-Authored-By`, session links or "Generated with" lines to commits or pull requests.
 - **Coach Kettle** (the logo) has two versions on purpose. The original, with the tall handle, is for Discord and `assets/splash-icon.png`. The close-up, with a bigger, brighter face, is for `assets/icon.png`, `assets/favicon.png` and `assets/icon.ico`. The source art is `assets/Coach Kettle.jpg`.
 - Never crop his handle off. He ends up looking like he has devil horns.
 - **Discord status** comes from `scripts/discord.mjs`, which talks to the Discord desktop app and stops when the window closes. It only shows when the app is opened from the desktop shortcut, `Fitmaxxing.cmd` or `npm run desktop`, not from the HTML page. Its logo is the App Icon in the Discord Developer Portal, not a file in this repo.

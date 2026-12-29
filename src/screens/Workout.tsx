@@ -47,7 +47,7 @@ export function WorkoutList({ split, onSplit, open }: { split: number; onSplit: 
       <Image source={MAPS[e.map]} style={{ width: 60, height: 60, borderWidth: 1, borderColor: C.line }} />
       <View style={{ flex: 1, gap: 2 }}>
         <T tone="strong">{e.name}</T>
-        <T tone="small">{e.label}{e.clip ? '  ·  Clip' : ''}</T>
+        <T tone="small">{e.label}{e.clip || e.gripClips?.some(Boolean) ? '  ·  Clip' : ''}</T>
       </View>
       {!isDone(e) && setsDone(day, id, split, e.id) > 0 && <T tone="small" color={C.link}>{setsDone(day, id, split, e.id)} of {e.sets}</T>}
       <Check on={isDone(e)} />
@@ -172,7 +172,8 @@ export function ExerciseScreen({ split, index, go, back, restEnd, setRestEnd }: 
     }, 250);
     return () => clearInterval(t);
   }, [holdEnd]);
-  const clip = e.clip && !showMap ? CLIPS[e.clip] : null;
+  const clipKey = e.gripClips ? e.gripClips[grip] : e.clip;
+  const clip = clipKey && !showMap ? CLIPS[clipKey] : null;
   const target = (n: number) => e.perSet?.[n] ?? e.reps;
   const hold = Math.max(0, Math.ceil((holdEnd - now) / 1000));
   const label = holdEnd ? `${e.timer === 'carry' ? 'Carry' : 'Hold'} ${clock(hold)}, tap to stop`
@@ -193,8 +194,8 @@ export function ExerciseScreen({ split, index, go, back, restEnd, setRestEnd }: 
         <T tone="title" accessibilityRole="header">{e.name}</T>
         <SystemWindow pad={0}>
           <View style={{ height: 330, marginVertical: -22, alignItems: 'center', backgroundColor: clip ? '#000' : '#02040B' }}>
-            {clip ? <Clip key={e.clip} {...clip} label={`${e.name} form clip`} style={{ height: 330, width: 186 }} /> : <LitMap map={e.map} label={e.muscles} />}
-            {e.clip ? (
+            {clip ? <Clip key={clipKey} {...clip} label={`${e.name}${e.grips ? `, ${e.grips[grip].toLowerCase()} grip` : ''} form clip`} style={{ height: 330, width: 186 }} /> : <LitMap map={e.map} label={e.muscles} />}
+            {clipKey ? (
               <View style={{ position: 'absolute', right: 10, bottom: 14, borderWidth: 1, borderColor: C.edge, backgroundColor: C.steel }}>
                 {['Clip', 'Muscles'].map((n, i) => {
                   const on = showMap === (i === 1);

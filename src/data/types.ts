@@ -1,7 +1,21 @@
 export type MapKey =
   | 'abs' | 'biceps' | 'chest' | 'delts' | 'forearm' | 'hams' | 'lats' | 'low' | 'lower' | 'mid'
   | 'obl' | 'quads' | 'rear' | 'row' | 'traps' | 'triceps' | 'upper' | 'd1' | 'd2' | 'd4';
-export type ClipKey = 'curl' | 'deadhang' | 'dips' | 'legraise' | 'pullup';
+export type ClipKey = 'curl' | 'deadhang' | 'dips' | 'legraise' | 'pullup'
+  | 'incline-bench-press'
+  | 'decline-cable-fly'
+  | 'horizontal-cable-fly'
+  | 'ez-bar-curl-reverse'
+  | 'preacher-curl'
+  | 'triceps-extension'
+  | 'ez-bar-curl-wide'
+  | 'push-up'
+  | 'weighted-decline-sit-up'
+  | 'cable-woodchopper'
+  | 'ab-wheel-rollout'
+  | 'dragon-fly'
+  | 'cable-crunch'
+  | 'bicycle-crunch';
 
 export type Exercise = {
   id: string;
@@ -22,6 +36,8 @@ export type Exercise = {
   map: MapKey;
   /** Leave out until a clip with correct form exists. The app then shows "Video coming". */
   clip?: ClipKey;
+  /** With grips, one entry per grip, null where the clip is still to come. Replaces `clip`. */
+  gripClips?: (ClipKey | null)[];
   muscles: string;
   steps: [string, string, string];
 };
@@ -44,8 +60,11 @@ export type Physique = {
   look: string;
   focus: string;
   reach: string;
-  /** Goal weight range in pounds at a given height in inches. A rough estimate from the look, not advice. */
-  goal: { at: number; pounds: [number, number] };
+  /**
+   * Goal weight range in pounds, for players within these heights in inches. Shorter and taller players get it
+   * scaled to their height. Not advice.
+   */
+  goal: { heights: [number, number]; pounds: [number, number] };
   /** A set number for every player, if Christian has chosen one. */
   calories?: number;
   /** The suggested week, Monday first. Players can pick their own workout days, one for each split. */
