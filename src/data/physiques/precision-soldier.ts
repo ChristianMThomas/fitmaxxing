@@ -112,7 +112,7 @@ export const precisionSoldier: Physique = {
   look: 'Lean and hard, more muscle than it looks',
   focus: 'Core, arms and shoulders',
   reach: 'Reachable',
-  goal: { at: 65, pounds: [135, 145] },
+  goal: { heights: [65, 65], pounds: [135, 145] },
   calories: 2400,
   week: ['gym', 'gym', 'rest', 'gym', 'gym', 'jog', 'rest'],
   dailySteps: true,

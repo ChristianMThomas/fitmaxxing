@@ -15,15 +15,21 @@ export const setsOf = (id: PhysiqueId, split: number): number =>
 export const sectionOf = (id: PhysiqueId, split: number, exercise: string): Section | undefined =>
   physiqueOf(id).splits[split].sections.find((s) => s.exercises.some((e) => e.id === exercise));
 
+/** How many inches a player is outside the heights a physique is made for. 0 means they fit. */
+const heightGap = (p: Physique, height: number): number =>
+  Math.max(p.goal.heights[0] - height, height - p.goal.heights[1], 0);
+
 /** The goal weight range for a player's own height, in pounds. */
 export const goalAt = (p: Physique, height: number): [number, number] => {
-  const scale = (height / p.goal.at) ** 2;
+  const [min, max] = p.goal.heights;
+  const scale = (height / Math.min(Math.max(height, min), max)) ** 2;
   return [p.goal.pounds[0] * scale, p.goal.pounds[1] * scale];
 };
 
-/** Height picks the tier, then the goal weight closest to the player's weight now picks the physique. */
+/** The physique made for the closest height. When several are as close, the goal weight nearest the player's weight now wins. */
 export function recommend(height: number, weight: number): PhysiqueId {
-  const tier = PHYSIQUES.filter((p) => (height < 67) === (p.goal.at < 67));
-  const gap = (p: Physique) => { const [lo, hi] = goalAt(p, height); return Math.abs((lo + hi) / 2 - weight); };
-  return tier.reduce((a, b) => (gap(b) < gap(a) ? b : a)).id;
+  const closest = Math.min(...PHYSIQUES.map((p) => heightGap(p, height)));
+  const fits = PHYSIQUES.filter((p) => heightGap(p, height) === closest);
+  const weightGap = (p: Physique) => { const [lo, hi] = goalAt(p, height); return Math.abs((lo + hi) / 2 - weight); };
+  return fits.reduce((a, b) => (weightGap(b) < weightGap(a) ? b : a)).id;
 }
