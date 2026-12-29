@@ -1,7 +1,20 @@
 export type MapKey =
   | 'abs' | 'biceps' | 'chest' | 'delts' | 'forearm' | 'hams' | 'lats' | 'low' | 'lower' | 'mid'
   | 'obl' | 'quads' | 'rear' | 'row' | 'traps' | 'triceps' | 'upper' | 'd1' | 'd2' | 'd4';
-export type ClipKey = 'curl' | 'deadhang' | 'dips' | 'legraise' | 'pullup';
+export type ClipKey = 'curl' | 'deadhang' | 'dips' | 'legraise' | 'pullup'
+  | 'incline-bench-press'
+  | 'decline-cable-fly'
+  | 'horizontal-cable-fly'
+  | 'ez-bar-curl-reverse'
+  | 'preacher-curl'
+  | 'triceps-extension'
+  | 'ez-bar-curl-wide'
+  | 'push-up'
+  | 'weighted-decline-sit-up'
+  | 'cable-woodchopper'
+  | 'ab-wheel-rollout'
+  | 'dragon-fly'
+  | 'cable-crunch';
 
 export type Exercise = {
   id: string;

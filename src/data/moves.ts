@@ -65,12 +65,12 @@ export const woodchopper = (o: Options = {}) => ex('woodchopper', 'Cable woodcho
   'Stand side-on to the cable with both hands on the handle.',
   'Pull across your body, turning your chest and hips together.',
   'Return slowly. Do all reps, then switch sides.',
-], { label: '3 x 10 / side', reps: '10 / side', ...o });
+], { label: '3 x 10 / side', reps: '10 / side', clip: 'cable-woodchopper', ...o });
 export const abWheel = (o: Options = {}) => ex('ab-wheel', 'Ab wheel rollout', 'abs', 'Abs', [
   'Kneel with the wheel under your shoulders and brace hard.',
   'Roll forward only as far as your back stays flat.',
   'Pull back to the start with your abs.',
-], o);
+], { clip: 'ab-wheel-rollout', ...o });
 
 /** Follows every workout of the leanest physiques. */
 export const absAfterWorkout: Section = {
@@ -85,7 +85,7 @@ export const absAfterWorkout: Section = {
       'Lie on a bench and hold it firmly behind your head.',
       'Lift your body in one straight line, resting on your upper back.',
       'Lower slowly. Bend your knees if your lower back arches.',
-    ]),
+    ], { clip: 'dragon-fly' }),
     ex('weighted-plank', 'Weighted planks', 'abs', 'Abs, lower back', [
       'Set your forearms down with your body in one straight line.',
       'Have someone place the plate on your upper back.',

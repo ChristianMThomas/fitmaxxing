@@ -97,7 +97,7 @@ const splits: Split[] = [
             'Set your hands just wider than your shoulders, body in one line.',
             'Lower until your chest is close to the floor.',
             'Push up without letting your hips sag.',
-          ]),
+          ], { clip: 'push-up' }),
           pullUps(),
           dips(),
         ],

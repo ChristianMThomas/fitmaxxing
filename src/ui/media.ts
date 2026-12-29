@@ -30,6 +30,19 @@ export const CLIPS: Record<ClipKey, { video: number; poster: number }> = {
   dips: { video: require('../../assets/clips/dips.mp4'), poster: require('../../assets/clips/dips.jpg') },
   legraise: { video: require('../../assets/clips/legraise.mp4'), poster: require('../../assets/clips/legraise.jpg') },
   pullup: { video: require('../../assets/clips/pullup.mp4'), poster: require('../../assets/clips/pullup.jpg') },
+  'incline-bench-press': { video: require('../../assets/clips/incline-bench-press.mp4'), poster: require('../../assets/clips/incline-bench-press.jpg') },
+  'decline-cable-fly': { video: require('../../assets/clips/decline-cable-fly.mp4'), poster: require('../../assets/clips/decline-cable-fly.jpg') },
+  'horizontal-cable-fly': { video: require('../../assets/clips/horizontal-cable-fly.mp4'), poster: require('../../assets/clips/horizontal-cable-fly.jpg') },
+  'ez-bar-curl-reverse': { video: require('../../assets/clips/ez-bar-curl-reverse.mp4'), poster: require('../../assets/clips/ez-bar-curl-reverse.jpg') },
+  'preacher-curl': { video: require('../../assets/clips/preacher-curl.mp4'), poster: require('../../assets/clips/preacher-curl.jpg') },
+  'triceps-extension': { video: require('../../assets/clips/triceps-extension.mp4'), poster: require('../../assets/clips/triceps-extension.jpg') },
+  'ez-bar-curl-wide': { video: require('../../assets/clips/ez-bar-curl-wide.mp4'), poster: require('../../assets/clips/ez-bar-curl-wide.jpg') },
+  'push-up': { video: require('../../assets/clips/push-up.mp4'), poster: require('../../assets/clips/push-up.jpg') },
+  'weighted-decline-sit-up': { video: require('../../assets/clips/weighted-decline-sit-up.mp4'), poster: require('../../assets/clips/weighted-decline-sit-up.jpg') },
+  'cable-woodchopper': { video: require('../../assets/clips/cable-woodchopper.mp4'), poster: require('../../assets/clips/cable-woodchopper.jpg') },
+  'ab-wheel-rollout': { video: require('../../assets/clips/ab-wheel-rollout.mp4'), poster: require('../../assets/clips/ab-wheel-rollout.jpg') },
+  'dragon-fly': { video: require('../../assets/clips/dragon-fly.mp4'), poster: require('../../assets/clips/dragon-fly.jpg') },
+  'cable-crunch': { video: require('../../assets/clips/cable-crunch.mp4'), poster: require('../../assets/clips/cable-crunch.jpg') },
 };
 /** Character pictures. A physique without one shows the body outline. */
 export const CHARACTERS: Partial<Record<PhysiqueId, number>> = {
