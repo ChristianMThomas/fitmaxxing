@@ -43,6 +43,7 @@ export const CLIPS: Record<ClipKey, { video: number; poster: number }> = {
   'ab-wheel-rollout': { video: require('../../assets/clips/ab-wheel-rollout.mp4'), poster: require('../../assets/clips/ab-wheel-rollout.jpg') },
   'dragon-fly': { video: require('../../assets/clips/dragon-fly.mp4'), poster: require('../../assets/clips/dragon-fly.jpg') },
   'cable-crunch': { video: require('../../assets/clips/cable-crunch.mp4'), poster: require('../../assets/clips/cable-crunch.jpg') },
+  'bicycle-crunch': { video: require('../../assets/clips/bicycle-crunch.mp4'), poster: require('../../assets/clips/bicycle-crunch.jpg') },
 };
 /** Character pictures. A physique without one shows the body outline. */
 export const CHARACTERS: Partial<Record<PhysiqueId, number>> = {

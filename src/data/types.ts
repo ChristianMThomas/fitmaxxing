@@ -14,7 +14,8 @@ export type ClipKey = 'curl' | 'deadhang' | 'dips' | 'legraise' | 'pullup'
   | 'cable-woodchopper'
   | 'ab-wheel-rollout'
   | 'dragon-fly'
-  | 'cable-crunch';
+  | 'cable-crunch'
+  | 'bicycle-crunch';
 
 export type Exercise = {
   id: string;

@@ -29,7 +29,7 @@ const abFinisher: Section = {
       'Lie on your back with your hands by your head and your knees up.',
       'Crunch up and turn one elbow toward the opposite knee.',
       'Come back down with control, then turn the other elbow to the other knee.',
-    ], { reps: '33', label: '3 x 33' }),
+    ], { reps: '33', label: '3 x 33', clip: 'bicycle-crunch' }),
     ex('cable-crunches', 'Cable crunches', 'abs', 'Abs', [
       'Kneel facing the cable and hold the rope beside your head.',
       'Curl your ribs down toward your hips. Keep your hips still.',
