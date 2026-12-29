@@ -22,6 +22,8 @@ export type Exercise = {
   map: MapKey;
   /** Leave out until a clip with correct form exists. The app then shows "Video coming". */
   clip?: ClipKey;
+  /** With grips, one entry per grip, null where the clip is still to come. Replaces `clip`. */
+  gripClips?: (ClipKey | null)[];
   muscles: string;
   steps: [string, string, string];
 };

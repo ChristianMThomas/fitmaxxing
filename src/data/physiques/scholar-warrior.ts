@@ -61,7 +61,7 @@ const splits: Split[] = [
             'Bring your hands together straight in front of your chest.',
             'Open back up slowly without letting your shoulders roll forward.',
           ]),
-          ezBarCurl({ sets: 9, label: '3 x 10 each', grips: ['Wide', 'Normal', 'Reverse'] }),
+          ezBarCurl({ sets: 9, label: '3 x 10 each', grips: ['Wide', 'Normal', 'Reverse'], gripClips: [null, 'curl', null] }),
           ex('preacher-curl', 'Preacher curl', 'biceps', 'Biceps', [
             'Rest the backs of your upper arms flat on the pad.',
             'Curl the weight up without lifting your elbows.',
